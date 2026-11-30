@@ -61,6 +61,7 @@ from agent_platform.services.structured_llm import (
     model_endpoint_status,
     require_model_endpoint_available,
 )
+from ui.hosted_access import HostedAccess
 from run_local_demo import (
     IMMUTABLE_RUN_IDS,
     resume_agent4,
@@ -72,6 +73,9 @@ app = Flask(__name__, template_folder="templates", static_folder="static")
 app.secret_key = os.environ.get("AEROTEST_SESSION_SECRET") or secrets.token_hex(32)
 app.config.update(SESSION_COOKIE_HTTPONLY=True, SESSION_COOKIE_SAMESITE="Strict")
 RUNS_ROOT = Path(__file__).resolve().parents[1] / "runs"
+
+hosted_access = HostedAccess(app, lambda: RUNS_ROOT)
+
 _LOG_AUTH_HEADER_PATTERN = re.compile(
     r"(?im)^\s*(authorization|cookie)\s*[:=].*$"
 )
@@ -247,6 +251,8 @@ def _read_json(path: Path) -> dict[str, Any]:
 
 
 def _load_runs() -> list[dict[str, Any]]:
+    if hosted_access.hosted and not hosted_access.owner:
+        return hosted_access.visible_runs([])
     runs = []
     if not RUNS_ROOT.exists():
         return runs

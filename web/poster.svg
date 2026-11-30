@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description">
+  <title id="title">AEROTEST OPS — From requirements to evidence</title>
+  <desc id="description">Original project poster for a six-agent test-operations capstone: requirements, scenarios, test cases, automation, execution and defects, reports and traceability. Public access is synthetic offline replay. Live external operations need owner configuration and approval. Free hosting is ephemeral, there is no production certification, and KEY7 fare-selection retention remains unverified. This is a conceptual diagram, not a screenshot or execution result.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14263c"/><stop offset="1" stop-color="#0b1423"/></linearGradient>
+    <linearGradient id="thread" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#7ee7d5"/><stop offset="1" stop-color="#88baff"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#afbed3" stroke-opacity=".06"/></pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#background)"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <path d="M924 0 1200 276M1010 0 1200 190M1096 0 1200 104" fill="none" stroke="#7ee7d5" stroke-opacity=".13" stroke-width="2"/>
+  <g font-family="Segoe UI, Arial, sans-serif">
+    <rect x="48" y="38" width="51" height="36" rx="7" fill="#172b41" stroke="#456078"/>
+    <text x="58" y="62" fill="#f2f6fc" font-size="18" font-weight="700">A<tspan fill="#7ee7d5">/</tspan>O</text>
+    <text x="115" y="63" fill="#f2f6fc" font-size="21" font-weight="700" letter-spacing="2">AEROTEST <tspan fill="#7ee7d5">OPS</tspan></text>
+    <rect x="921" y="40" width="231" height="31" rx="15" fill="#182d41" stroke="#456078"/>
+    <text x="1036" y="61" text-anchor="middle" fill="#bcd0e2" font-size="12" font-weight="600" letter-spacing="1.5">SIX-AGENT CAPSTONE</text>
+
+    <text x="48" y="147" fill="#f2f6fc" font-size="56" font-weight="700" letter-spacing="-2">From requirements</text>
+    <text x="48" y="209" fill="#7ee7d5" font-size="56" font-weight="700" letter-spacing="-2">to evidence.</text>
+    <text x="50" y="250" fill="#afbed3" font-size="19">Connected test design. Controlled execution. Traceable reporting.</text>
+    <g transform="translate(966 140)" fill="none" stroke="#7ee7d5">
+      <path d="m0 40 57-33 57 33v66l-57 33-57-33Z" stroke-width="2"/>
+      <path d="m0 40 57 33 57-33M57 73v66M57 7v37" stroke-opacity=".5"/>
+      <circle cx="57" cy="73" r="10" fill="#7ee7d5" stroke="none"/>
+      <circle cx="0" cy="40" r="5" fill="#88baff" stroke="none"/>
+      <circle cx="114" cy="40" r="5" fill="#88baff" stroke="none"/>
+      <circle cx="57" cy="139" r="5" fill="#88baff" stroke="none"/>
+    </g>
+
+    <text x="48" y="302" fill="#afbed3" font-size="11" font-weight="700" letter-spacing="2">THE WORKFLOW / CONCEPTUAL OVERVIEW, NOT EXECUTION RESULTS</text>
+    <path d="M70 371H1127" stroke="url(#thread)" stroke-width="2"/>
+    <g fill="#15263a" stroke="#456078">
+      <rect x="48" y="322" width="174" height="111" rx="10"/>
+      <rect x="234" y="322" width="174" height="111" rx="10"/>
+      <rect x="420" y="322" width="174" height="111" rx="10"/>
+      <rect x="606" y="322" width="174" height="111" rx="10"/>
+      <rect x="792" y="322" width="174" height="111" rx="10"/>
+      <rect x="978" y="322" width="174" height="111" rx="10"/>
+    </g>
+    <g fill="#7ee7d5" font-size="12" font-weight="700" letter-spacing="1.4">
+      <text x="65" y="348">AGENT 01</text><text x="251" y="348">AGENT 02</text><text x="437" y="348">AGENT 03</text>
+      <text x="623" y="348">AGENT 04</text><text x="809" y="348">AGENT 05</text><text x="995" y="348">AGENT 06</text>
+    </g>
+    <g fill="#f2f6fc" font-size="18" font-weight="600">
+      <text x="65" y="378">Requirements</text><text x="251" y="378">Scenarios</text><text x="437" y="378">Test cases</text>
+      <text x="623" y="378">Automation</text><text x="809" y="378">Execution</text><text x="995" y="378">Reports</text>
+    </g>
+    <g fill="#afbed3" font-size="13">
+      <text x="65" y="405">Source context</text><text x="251" y="405">Journey coverage</text><text x="437" y="405">Steps + expectations</text>
+      <text x="623" y="405">Gated preparation</text><text x="809" y="405">Outcomes + defects</text><text x="995" y="405">Evidence + RTM</text>
+    </g>
+    <rect x="48" y="459" width="1104" height="96" rx="10" fill="#0c192a" stroke="#35475f"/>
+    <text x="67" y="486" fill="#7ee7d5" font-size="14" font-weight="600">PUBLIC: SYNTHETIC OFFLINE REPLAY</text>
+    <text x="67" y="510" fill="#bcd0e2" font-size="13">Live external operations require owner configuration and approval.</text>
+    <text x="67" y="534" fill="#bcd0e2" font-size="13">Vercel landing → separate Render Free Flask app · Sleeping service / ephemeral data</text>
+    <path d="M806 478V537" stroke="#35475f"/>
+    <text x="828" y="486" fill="#ffcf85" font-size="14" font-weight="600">NO PRODUCTION CERTIFICATION</text>
+    <text x="828" y="510" fill="#bcd0e2" font-size="13">KEY7 fare-selection retention</text>
+    <text x="828" y="534" fill="#ffcf85" font-size="14" font-weight="600">REMAINS UNVERIFIED</text>
+    <text x="48" y="597" fill="#afbed3" font-size="13">github.com/lakshaygupta2004/AEROTEST-OPS</text>
+    <text x="1152" y="597" text-anchor="end" fill="#afbed3" font-size="12">Independent educational project · Original vector artwork</text>
+  </g>
+</svg>

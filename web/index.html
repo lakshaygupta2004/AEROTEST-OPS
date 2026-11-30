@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AEROTEST OPS: a six-agent test-operations capstone connecting requirements, test design, execution evidence, and traceable reports. Explore a synthetic offline replay.">
+  <meta name="theme-color" content="#0b1423">
+  <title>AEROTEST OPS — From requirements to evidence</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="brand" href="./index.html" aria-label="AEROTEST OPS home"><span class="brand-mark" aria-hidden="true">A<span> / </span>O</span><span>AEROTEST <strong>OPS</strong></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#pipeline">Pipeline</a>
+        <a href="#boundaries">Demo boundaries</a>
+        <a href="https://github.com/lakshaygupta2004/AEROTEST-OPS">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> AI-assisted test operations · Capstone project</p>
+          <h1 id="hero-heading">From requirements<br>to <span>evidence.</span></h1>
+          <p class="hero-description">Six connected agents. One traceable workflow. Explore how flight-booking requirements become test scenarios, cases, automation artifacts, and evidence-led reports.</p>
+          <div class="actions">
+            <a class="button button-primary" href="__BACKEND_URL__" aria-describedby="backend-note">Open replay demo <span aria-hidden="true">↗</span></a>
+            <a class="button button-secondary" href="https://github.com/lakshaygupta2004/AEROTEST-OPS">Explore the source <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="helper" id="backend-note">Opens the separate Render-hosted Flask app. Free hosting may sleep; the first visit can take a little longer. Public access is limited to synthetic offline replay.</p>
+        </div>
+        <aside class="workflow-preview" aria-labelledby="preview-heading">
+          <div class="preview-top"><span class="eyebrow">Workflow blueprint</span><span class="outline-tag">Illustration</span></div>
+          <h2 id="preview-heading">Trace the decisions.<br>Keep the evidence.</h2>
+          <ol class="preview-flow">
+            <li><span class="step-number">01–03</span><div><strong>Design with context</strong><span>Requirements → scenarios → cases</span></div></li>
+            <li><span class="step-number">04–05</span><div><strong>Respect the gates</strong><span>Automation → controlled execution</span></div></li>
+            <li><span class="step-number">06</span><div><strong>Report what is known</strong><span>Evidence → reports + traceability</span></div></li>
+          </ol>
+          <p class="preview-foot"><span aria-hidden="true">◈</span> A workflow concept, not a live result or screenshot.</p>
+        </aside>
+      </section>
+
+      <div class="principles" aria-label="Project principles">
+        <p><strong>06</strong><span>Connected agent stages</span></p>
+        <p><strong>Replay first</strong><span>Synthetic public exploration</span></p>
+        <p><strong>Human gated</strong><span>Owner-only privileged operations</span></p>
+      </div>
+
+      <section class="section" id="pipeline" aria-labelledby="pipeline-heading">
+        <div class="section-heading"><div><p class="eyebrow">The six-agent pipeline</p><h2 id="pipeline-heading">A chain of context.<br>Not a black box.</h2></div><p>Each stage has a distinct responsibility. The workflow keeps design artifacts, execution evidence, and unresolved questions separate.</p></div>
+        <ol class="agent-grid">
+          <li class="agent-card"><span class="agent-index">Agent 01 <span aria-hidden="true">↗</span></span><h3>Requirements</h3><p>Organize source requirements and capture ambiguity before it becomes an unsupported assertion.</p><span class="artifact-label">Source context</span></li>
+          <li class="agent-card"><span class="agent-index">Agent 02 <span aria-hidden="true">↗</span></span><h3>Scenarios</h3><p>Connect user journeys and meaningful test scenarios to their originating requirements.</p><span class="artifact-label">Scenario coverage</span></li>
+          <li class="agent-card"><span class="agent-index">Agent 03 <span aria-hidden="true">↗</span></span><h3>Test cases</h3><p>Describe steps, data, and observable expectations. Surface blocked or unclear behavior.</p><span class="artifact-label">Test design</span></li>
+          <li class="agent-card"><span class="agent-index">Agent 04 <span aria-hidden="true">↗</span></span><h3>Automation</h3><p>Prepare automation artifacts within the selected workflow. A preview is not an approved executable package.</p><span class="artifact-label">Automation preparation</span></li>
+          <li class="agent-card"><span class="agent-index">Agent 05 <span aria-hidden="true">↗</span></span><h3>Execution &amp; defects</h3><p>Collect eligible execution outcomes and defect evidence. Replay is not live-site validation.</p><span class="artifact-label">Recorded observations</span></li>
+          <li class="agent-card"><span class="agent-index">Agent 06 <span aria-hidden="true">↗</span></span><h3>Reports &amp; traceability</h3><p>Bring available evidence and requirement-to-test relationships together without inventing missing results.</p><span class="artifact-label">Report + RTM</span></li>
+        </ol>
+        <p class="section-note">This is a pipeline overview, not a claim that every stage runs in every mode. Eligibility, configuration, and evidence determine what is available.</p>
+      </section>
+
+      <section class="section boundaries" id="boundaries" aria-labelledby="boundaries-heading">
+        <div class="section-heading"><div><p class="eyebrow">Designed for honest exploration</p><h2 id="boundaries-heading">Know the boundaries.</h2></div><p>A public capstone demo, not a production service. Read these limits before opening the app.</p></div>
+        <div class="boundary-grid">
+          <article><span class="boundary-label">Public visitors</span><h3>Synthetic. Offline. Replay only.</h3><p>Anonymous visitors are limited to synthetic offline replay. It does not validate the live booking site or authorize external actions.</p></article>
+          <article><span class="boundary-label">Owner access</span><h3>Privileged actions require login.</h3><p>Live external operations require owner configuration and explicit approval. The landing page grants no privileges and contains no credentials.</p></article>
+          <article><span class="boundary-label">Free hosting</span><h3>Expect sleep and data loss.</h3><p>The Flask backend runs separately on Render's free tier. It may sleep between visits. Local files, run history, and generated artifacts are ephemeral and can disappear on restart or redeploy.</p></article>
+          <article class="boundary-caution"><span class="boundary-label">Verification limits</span><h3>No production certification.</h3><p><strong>KEY7 fare-selection retention remains unverified.</strong> Neither a replay result nor this project page establishes a live PASS, reliability guarantee, or production readiness.</p></article>
+        </div>
+        <div class="hosting-path" aria-label="Hosting architecture"><span><strong>Vercel</strong>Static public landing page</span><span class="hosting-arrow" aria-hidden="true">→</span><span><strong>Direct link</strong>No backend proxy or embedded app</span><span class="hosting-arrow" aria-hidden="true">→</span><span><strong>Render Free</strong>Separate Flask application</span></div>
+      </section>
+
+      <section class="section poster-section" aria-labelledby="poster-heading">
+        <div class="section-heading"><div><p class="eyebrow">Project at a glance</p><h2 id="poster-heading">The workflow, framed.</h2></div><p>An original vector project poster. Built from simple shapes and typography, not screenshots or third-party imagery.</p></div>
+        <figure>
+          <a class="poster-link" href="./poster.svg" aria-label="Open the original AEROTEST OPS SVG poster"><img src="./poster.svg" width="1200" height="630" loading="lazy" alt="AEROTEST OPS project poster: requirements, scenarios, test cases, automation, execution, and reports form a six-agent workflow. Synthetic replay is distinct from owner-gated live operations. Free hosting is ephemeral, production certification is not provided, and KEY7 fare-selection retention is unverified."></a>
+          <figcaption><span>Original vector artwork · 1200 × 630 · SVG</span><a href="./poster.svg" download="AEROTEST-OPS-poster.svg">Download poster <span aria-hidden="true">↓</span></a></figcaption>
+        </figure>
+      </section>
+
+      <section class="closing" aria-labelledby="closing-heading"><div><p class="eyebrow">Explore the process</p><h2 id="closing-heading">See the workflow.<br>Question the evidence.</h2></div><div><a class="button button-primary" href="__BACKEND_URL__">Open replay demo <span aria-hidden="true">↗</span></a><p class="helper">Separate app · synthetic public replay · may need to wake</p></div></section>
+    </main>
+    <footer><span class="footer-brand">AEROTEST OPS <span>/ Capstone</span></span><p>Independent educational project. Not an official IRCTC service.</p><a href="https://github.com/lakshaygupta2004/AEROTEST-OPS">View project on GitHub <span aria-hidden="true">↗</span></a></footer>
+  </div>
+</body>
+</html>

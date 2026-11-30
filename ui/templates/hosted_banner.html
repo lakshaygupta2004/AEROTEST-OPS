@@ -1,0 +1,13 @@
+{% if hosted_mode %}
+<section class="notice" role="note" aria-label="Hosted demonstration limitations">
+  <p><strong>Free hosted demonstration:</strong> this service may sleep. Runs and files are ephemeral and may disappear on restart or redeployment. Download evidence you need to retain.</p>
+  <p>Public access is fixed-source synthetic offline replay only: no live Jira, AI model, real browser, or external database actions. Replay is <strong>not production sign-off</strong> or live IRCTC validation. KEY-7 round-trip fare retention remains unverified here; replay does not establish live completion.</p>
+  {% if hosted_owner %}
+  <p>Owner session · private workspace. Deployment integrations and privileged changes: {{ 'enabled (individual integration flags still apply)' if hosted_integrations else 'disabled' }}.</p>
+  <form action="{{ url_for('owner_logout') }}" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="button" type="submit">Owner logout</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}

@@ -64,6 +64,7 @@
           </div>
         </header>
         <main class="container" id="main-content" tabindex="-1">
+          {% include 'hosted_banner.html' %}
           {% with messages = get_flashed_messages() %}
             {% if messages %}
               <div class="notice" role="status" aria-live="polite">

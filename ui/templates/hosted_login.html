@@ -1,0 +1,13 @@
+{% extends 'hosted_base.html' %}
+{% block content %}
+<h2>Owner access</h2>
+{% if not hosted_owner_configured %}<p role="status">Owner not configured. Deployment must provide an owner password hash and a strong session secret before login is available.</p>{% endif %}
+<p>Owner login is required for private run data and privileged operations. Login never enables integrations disabled by deployment policy.</p>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+<form action="{{ url_for('owner_login') }}" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="owner-password">Owner password</label>
+  <input id="owner-password" name="password" type="password" autocomplete="current-password" required maxlength="1024">
+  <button class="button" type="submit">Sign in</button>
+</form>
+{% endblock %}
