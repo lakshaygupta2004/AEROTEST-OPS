@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero-row">
+  <div><p class="eyebrow">RUN CONFIGURATION</p><h1>New analysis run</h1><p class="lede">Provide source facts. Agents 1–3 will preserve provenance and surface gaps rather than assume missing behavior.</p></div>
+  <a class="button button-quiet" href="{{ url_for('index') }}">Cancel</a>
+</section>
+<div class="dispatch" role="note">
+  <div class="dispatch-mark" aria-hidden="true">→</div>
+  <div><strong>CONFIGURED: LIVE JIRA · OPENAI · IRCTC PUBLIC SEARCH / RESULTS</strong><br><span>Jira fetch is read-only. OpenAI may receive approved story/test-design inputs. IRCTC live search/results are classified separately from replay. Fare details, login, booking, passenger, payment, cancellation, and refund actions are outside this live test boundary.</span></div>
+</div>
+{% if error %}<div class="error-panel" role="alert"><strong>Run not created</strong><p>{{ error }}</p></div>{% endif %}
+<section class="panel form-panel" aria-labelledby="prior-run-heading">
+  <fieldset>
+    <legend id="prior-run-heading"><span class="legend-index">↳</span> Continue from a prior Agent 1–3 run</legend>
+    <p class="field-help">This opt-in path reads and validates a saved Agent 1–3 bundle, then starts a new offline Agent 4 replay. Agent 5 runs eligible cases; optionally narrow its suite or case IDs below. The source run is not changed. The standard Jira/manual run below remains the default.</p>
+    {% if fixture_error %}<div class="error-panel" role="alert"><strong>Incremental run not started</strong><p>{{ fixture_error }}</p></div>{% endif %}
+    <form method="post" action="{{ url_for('new_run') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-grid">
+        <label>Validated source run
+          <select name="upstream_fixture_run_id" required data-selected-run="{{ values.get('upstream_fixture_run_id', '') }}">
+            <option value="">Select a saved Agent 1–3 run</option>
+            {% for source in fixture_sources %}
+            <option value="{{ source.run_id }}" {% if values.get('upstream_fixture_run_id') == source.run_id %}selected{% endif %}>{{ source.run_id }} · {{ source.story_id }} · {{ source.case_count }} case(s), {{ source.eligible_count }} Agent 4 candidate(s)</option>
+            {% endfor %}
+          </select>
+          <small class="field-help" id="fixture-source-help" role="status" aria-live="polite">Loading validated source runs…</small>
+        </label>
+        <label>Agent 5 suite <span class="field-help">(optional)</span>
+          <select name="agent5_suite">
+            <option value="">All eligible cases (default)</option>
+            {% for suite in ['ALL', 'P0', 'P1', 'P2', 'P3', 'P4', 'SMOKE', 'SANITY', 'REGRESSION', 'SELECTED'] %}
+            <option value="{{ suite }}" {% if values.get('agent5_suite', '')|upper == suite %}selected{% endif %}>{{ suite }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <label>Agent 5 test-case IDs <span class="field-help">(optional; one per line or comma-separated)</span>
+        <textarea name="agent5_test_case_ids" rows="3" placeholder="KEY-123-TC-001">{{ values.get('agent5_test_case_ids', '') }}</textarea>
+      </label>
+      <div class="form-actions form-actions-start">
+        <button class="button" type="submit" name="action" value="preview_fixture">Preview dependency plan</button>
+        <button class="button button-primary" type="submit" name="action" value="run_fixture">Start new Agent 4/5 replay <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+    {% if execution_plan %}
+    <div class="jira-source-card" role="status">
+      <strong>Dependency plan · {{ fixture_context.run.run_id }} → new run</strong>
+      <p class="muted">{{ fixture_context.story_id }} · {{ fixture_context.intake.candidate_count }} Agent 4 candidate(s) · Agent 5 selection: {{ values.get('agent5_suite') or ('SELECTED' if values.get('agent5_test_case_ids') else 'all eligible cases') }}</p>
+      <ul>
+        {% for agent in execution_plan.agents %}
+        <li>Agent {{ agent.agent }}: <strong>{{ agent.disposition }}</strong> — {{ agent.rationale }}
+          {% if agent.missing_details %}
+          <ul>{% for missing in agent.missing_details %}<li>{{ missing.artifact }}: {{ missing.reason }}</li>{% endfor %}</ul>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      {% if fixture_context.case_ids %}
+      <p class="field-help">Available test-case IDs: {{ fixture_context.case_ids|join(', ') }}</p>
+      {% endif %}
+    </div>
+    {% endif %}
+  </fieldset>
+</section>
+<form class="panel form-panel" method="post" action="{{ url_for('new_run') }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <fieldset>
+    <legend><span class="legend-index">01</span> Story source</legend>
+    <div class="form-grid">
+      <label>Jira project
+        <select name="project_key" aria-describedby="jira-project-help" data-selected-key="{{ values.get('project_key', '') }}">
+          <option value="">Select a Jira project</option>
+            {% if values.get('project_key') %}
+            <option value="{{ values.get('project_key') }}" selected>{{ values.get('project_key') }}</option>
+            {% endif %}
+            {% for project in projects %}
+            {% if project.key != values.get('project_key') %}
+            <option value="{{ project.key }}">{{ project.name }} ({{ project.key }})</option>
+            {% endif %}
+            {% endfor %}
+          </select>
+          <small id="jira-project-help" class="field-help" role="status" aria-live="polite">Loading projects from Jira…</small>
+      </label>
+      <label>Jira issue key <span class="required">*</span><input name="story_id" required pattern="[A-Za-z][A-Za-z0-9_]*-[1-9][0-9]*" value="{{ values.get('story_id', '') }}" placeholder="KEY-123" autocomplete="off"></label>
+      <label>Source
+        <select name="source_mode">
+          <option value="jira" {% if values.get('source_mode', 'jira') == 'jira' %}selected{% endif %}>Fetch this Jira issue (recommended)</option>
+          <option value="manual" {% if values.get('source_mode') == 'manual' %}selected{% endif %}>Use manual story details</option>
+        </select>
+      </label>
+    </div>
+    {% if project_error %}<p class="field-help" role="status">Jira project list unavailable: {{ project_error }}. Check the local Jira MCP server and reload this page.</p>{% endif %}
+    <label>Summary <input name="summary" value="{{ values.get('summary', '') }}" placeholder="Required for manual story input"></label>
+    <label>Jira issue type
+      <select name="jira_issue_type"><option value="Story">Story</option><option value="Task">Task</option><option value="Bug">Bug</option></select>
+    </label>
+    <div class="form-actions form-actions-start">
+      <button class="button" type="submit" name="action" value="create_jira">Create Jira story <span aria-hidden="true">+</span></button>
+      <button class="button" type="submit" name="action" value="fetch_jira">Preview Jira issue <span aria-hidden="true">↗</span></button>
+      <span class="field-help">With Jira selected, Generate fetches the latest issue and creates the run in one step.</span>
+    </div>
+    {% if jira_issue %}
+    <div class="jira-source-card" role="status">
+      <div class="run-stamp-row"><span class="issue-stamp">{{ jira_issue.key }}</span><span class="status status-ready">READ ONLY</span></div>
+      <strong>{{ jira_issue.summary }}</strong>
+      <p class="muted">{{ jira_issue.issue_type or 'Jira issue' }} · {{ jira_issue.status or 'Status unavailable' }} · {{ jira_issue.acceptance_criteria|length }} acceptance item(s)</p>
+      <a href="{{ jira_issue.url }}" target="_blank" rel="noopener noreferrer">Open source issue <span aria-hidden="true">↗</span></a>
+    </div>
+    {% endif %}
+    <label>Description<textarea name="description" rows="4" placeholder="Paste the story description; do not include credentials or personal data.">{{ values.get('description', '') }}</textarea></label>
+  </fieldset>
+  <fieldset>
+    <legend><span class="legend-index">02</span> Requirements evidence</legend>
+    <p class="field-help">Enter one item per line. Each output requirement retains the corresponding source label and wording.</p>
+    <label>Acceptance criteria<textarea name="acceptance_criteria" rows="5" placeholder="The results page displays the selected route&#10;The same source and destination are rejected">{{ values.get('acceptance_criteria', '') }}</textarea></label>
+    <label>Business rules<textarea name="business_rules" rows="4" placeholder="Return date must be after departure date">{{ values.get('business_rules', '') }}</textarea></label>
+    <label>Dependencies<textarea name="dependencies" rows="3" placeholder="Only explicitly stated dependencies">{{ values.get('dependencies', '') }}</textarea></label>
+  </fieldset>
+  <fieldset>
+    <legend><span class="legend-index">03</span> Test design inputs</legend>
+    <label>Test data JSON <span class="field-help">Key entries by generated requirement ID, e.g. KEY-123-AC-001.</span>
+      <textarea name="test_data_json" rows="5" class="mono-input" spellcheck="false">{{ values.get('test_data_json', '{}') }}</textarea>
+    </label>
+    <p class="field-help">Agent 3 uses supported feature examples or runtime data strategies when available; unresolved inputs are marked Needs clarification. You can provide explicit data and steps as JSON, e.g. <code>{"KEY-123-AC-001":{"route":"BOM-DEL","steps":[{"action":"Search using the supplied route","expected_observation":"The results show BOM to DEL"}]}}</code></p>
+  </fieldset>
+  <fieldset class="provider-choice">
+    <legend><span class="legend-index">04</span> Analysis provider</legend>
+    <label class="checkbox-row"><input type="checkbox" name="use_openai" {% if values.get('use_openai') == 'on' %}checked{% endif %}><span><strong>Use OpenAI {{ openai_model }} for Agents 1–3</strong><small>This sends story and test-design inputs to the external API and may incur charges. It is enabled by default for a new Jira run; uncheck it for deterministic local analysis. Generated requirements, scenarios, and expected observations are validated against supplied sources.</small></span></label>
+  </fieldset>
+  <div class="form-actions"><span class="field-help">{% if values.get('source_mode', 'jira') == 'jira' %}Jira is read-only · latest issue details are fetched when generating.{% else %}Manual source · no Jira request unless Preview Jira issue is selected.{% endif %} · Design analysis only; no incremental comparison or IRCTC execution.</span><button class="button button-primary" type="submit" name="action" value="run">Generate analysis <span aria-hidden="true">→</span></button></div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='jira_projects.js') }}" defer></script>
+<script src="{{ url_for('static', filename='fixture_sources.js') }}" defer></script>
+{% endblock %}

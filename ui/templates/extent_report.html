@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>AEROTEST OPS · Extent Report · {{ run_id }}</title>
+  <style>
+    :root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#14233b;background:#f4f7fb;line-height:1.55}
+    *{box-sizing:border-box}body{margin:0}a{color:#145ac2}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #f4a62a;outline-offset:2px}
+    .shell{max-width:1180px;margin:auto;padding:28px 20px 60px}.masthead{background:#102541;color:#fff;padding:30px;border-radius:18px}
+    .eyebrow{font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;font-weight:700;color:#9fc4ff}
+    h1{font-size:clamp(1.9rem,4vw,3rem);line-height:1.1;margin:.25rem 0}.masthead p{max-width:850px;margin:.7rem 0 0;color:#d9e7f8}
+    .badge{display:inline-block;border:1px solid currentColor;border-radius:99px;padding:3px 10px;font-size:.8rem;font-weight:700}
+    .badge.LIVE{color:#b8f1d0}.badge.REPLAY{color:#ffdc91}.badge.MIXED{color:#d8c6ff}
+    nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}nav a,.button{display:inline-block;border:1px solid #c9d5e5;border-radius:8px;background:#fff;padding:8px 12px;text-decoration:none}
+    section{margin-top:22px;background:#fff;border:1px solid #e0e7f0;border-radius:14px;padding:22px;box-shadow:0 6px 20px #14233b0a}
+    h2{margin:0 0 12px;font-size:1.35rem}h3{margin:20px 0 8px;font-size:1.05rem}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+    .card{background:#f4f7fb;border-radius:10px;padding:14px}.card strong{display:block;font-size:1.65rem;line-height:1.2}.card span{font-size:.88rem;color:#52637a}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.kv{padding:10px 12px;background:#f7f9fc;border-radius:8px;overflow-wrap:anywhere}
+    .kv b{display:block;color:#52637a;font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+    .table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid #e4eaf2}
+    th{background:#f3f6fa;font-size:.84rem}td{overflow-wrap:anywhere}.mono,code,pre{font-family:Consolas,ui-monospace,monospace}
+    .status{font-weight:750}.status.PASS{color:#13734c}.status.FAIL,.status.ERROR{color:#b42318}.status.SKIP{color:#8a5a00}
+    details{border-top:1px solid #e4eaf2;padding:12px 0}summary{cursor:pointer;font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#101d31;color:#e3edf8;padding:14px;border-radius:9px;max-height:520px;overflow:auto}
+    .bars{display:grid;gap:8px}.bar-row{display:grid;grid-template-columns:minmax(120px,1fr) 4fr 42px;gap:8px;align-items:center}.bar{height:12px;border-radius:99px;background:#dfe8f3;overflow:hidden}.bar i{display:block;height:100%;background:#2575d0}
+    figure{margin:10px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid #d5deea;border-radius:9px}figcaption{font-size:.86rem;color:#52637a;margin-top:4px}
+    .quiet{color:#52637a}.guardrail{border-left:4px solid #d08b10;padding:10px 14px;background:#fff8e9}
+    .filter{width:min(100%,360px);padding:9px 11px;border:1px solid #bac8d9;border-radius:8px;margin:0 0 12px}
+    @media(max-width:600px){.shell{padding:14px 12px 40px}.masthead,section{padding:17px}.bar-row{grid-template-columns:1fr 2fr 32px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <p class="eyebrow">AEROTEST OPS · Agent 6 · Consolidated test report</p>
+    <h1>Extent-style execution report</h1>
+    <p>Run <strong class="mono">{{ run_id }}</strong> · Story <strong>{{ story_id }}</strong> ·
+      <span class="badge {{ evidence_classification }}">{{ evidence_classification }}</span></p>
+    <p>Results, coverage, artifacts, and human-review records below are read from this run's persisted artifacts. A replay result is not live verification.</p>
+  </header>
+  <nav aria-label="Report sections">
+    <a href="#summary">Summary</a><a href="#results">Results</a><a href="#traceability">Traceability</a>
+    <a href="#agent4">Agent 4</a><a href="#defects">Review & defects</a><a href="#evidence">Evidence</a>
+  </nav>
+  <section id="summary">
+    <h2>Run and execution summary</h2>
+    <div class="cards">
+      <div class="card"><strong>{{ validated_result_count }}</strong><span>Validated results</span></div>
+      <div class="card"><strong>{{ pass_count }}</strong><span>Passed</span></div>
+      <div class="card"><strong>{{ failure_count }}</strong><span>Failed / errored</span></div>
+      <div class="card"><strong>{{ requirements|length }}</strong><span>Requirements</span></div>
+      <div class="card"><strong>{{ scenarios|length }}</strong><span>Scenarios</span></div>
+      <div class="card"><strong>{{ cases|length }}</strong><span>Test cases</span></div>
+    </div>
+    <div class="grid" style="margin-top:14px">
+      <div class="kv"><b>Run status</b>{{ run_status }}</div><div class="kv"><b>Execution status</b>{{ execution_status }}</div>
+      <div class="kv"><b>Overall evidence classification</b>{{ evidence_classification }}</div>
+      <div class="kv"><b>Execution evidence classification</b>{{ execution_evidence_classification }}</div>
+      <div class="kv"><b>Execution mode</b>{{ execution_mode }}</div><div class="kv"><b>Live execution</b>{{ 'Yes' if live_execution else 'No' }}</div>
+      <div class="kv"><b>Browser</b>{{ browser }} · {{ browser_version }}</div>
+      <div class="kv"><b>Python environment</b>{{ python_version }} · {{ operating_system }} · {{ python_environment_status }}</div>
+      <div class="kv"><b>Exit code</b>{{ exit_code }}</div>
+      <div class="kv"><b>Started</b>{{ started_at }}</div><div class="kv"><b>Ended</b>{{ ended_at }}</div><div class="kv"><b>Duration</b>{{ duration }}</div>
+      <div class="kv"><b>Report generated</b>{{ report_generated_at }}</div>
+      <div class="kv"><b>Result reconciliation</b>{{ reconciliation.status_consistency }} · JUnit {{ reconciliation.junit_count }}, summary {{ reconciliation.summary_count }}, run {{ reconciliation.run_count }}</div>
+      <div class="kv"><b>Pytest node IDs</b>{{ pytest_node_ids|join(', ') if pytest_node_ids else 'Not recorded' }}</div>
+      <div class="kv"><b>Executable package</b>{{ package_path }}</div><div class="kv"><b>Package SHA-256</b><code>{{ package_sha256 }}</code></div>
+    </div>
+    {% if reconciliation.discrepancies %}
+    <p class="guardrail"><strong>Recorded discrepancies:</strong> {{ reconciliation.discrepancies|join(' · ') }}</p>
+    {% endif %}
+    <p class="guardrail"><strong>Safety boundary:</strong> this report does not authorize or imply login, passenger entry, booking, payment, cancellation, or refund. Live results are limited to the public search behavior represented by the recorded test.</p>
+    <h3>Agent timeline</h3>
+    <div class="table-wrap"><table><thead><tr><th>Stage</th><th>Stored status</th><th>Evidence classification</th><th>Recorded timestamp</th></tr></thead><tbody>
+      {% for item in timeline %}<tr><td>{{ item.stage }}</td><td>{{ item.status }}</td><td>{{ item.classification }}</td><td>{{ item.timestamp }}</td></tr>{% endfor %}
+    </tbody></table></div>
+  </section>
+  <section id="results">
+    <h2>Test results and detailed cases</h2>
+    <label for="result-filter">Filter test results</label><br>
+    <input class="filter" id="result-filter" type="search" placeholder="Search ID, status, node, or name">
+    <div class="table-wrap"><table id="result-table">
+      <thead><tr><th>Test Case ID</th><th>Result</th><th>Pytest node</th><th>Duration</th><th>Expected / case status</th><th>Actual result</th></tr></thead>
+      <tbody>
+      {% for result in results %}
+        <tr>
+          <td class="mono">{{ result.test_case_id }}</td>
+          <td class="status {{ result.status }}">{{ result.status }}</td>
+          <td class="mono">{{ result.pytest_node_id or result.classname ~ '::' ~ result.name }}</td>
+          <td>{{ result.duration or 'Not recorded' }}</td>
+          <td>
+            {% if result.case %}
+              <strong>{{ result.case.get('title', result.case.get('name', '')) }}</strong>
+              <div>{{ result.case.get('status', 'Not recorded') }} · {{ result.case.get('automation_classification', 'Not recorded') }}</div>
+              {% if result.case.get('steps') %}
+              <ol>{% for step in result.case.steps %}<li>{% if step is mapping %}{{ step.get('action', step.get('step', '')) }}{% if step.get('expected_result') %} — expected: {{ step.expected_result }}{% endif %}{% else %}{{ step }}{% endif %}</li>{% endfor %}</ol>
+              {% endif %}
+            {% else %}No matching Agent 3 case record.{% endif %}
+          </td>
+          <td>{{ result.status }}{% if result.detail %}<details><summary>JUnit detail</summary>{{ result.detail }}</details>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <section id="traceability">
+    <h2>Traceability and coverage</h2>
+    {% if metrics %}
+    <div class="table-wrap"><table><thead><tr><th>Coverage metric</th><th>Status</th><th>Numerator</th><th>Denominator</th><th>Percent</th></tr></thead><tbody>
+      {% for name, metric in metrics.items() %}
+      <tr><td>{{ name|replace('_',' ')|title }}</td><td>{{ metric.get('status','RECORDED') }}</td><td>{{ metric.get('numerator','Not recorded') }}</td><td>{{ metric.get('denominator','Not recorded') }}</td><td>{{ metric.get('percent','N/A') }}{% if metric.get('percent') is not none and metric.get('percent') != 'N/A' %}%{% endif %}</td></tr>
+      {% endfor %}
+    </tbody></table></div>
+    {% else %}<p class="quiet">No RTM coverage metrics were persisted for this run.</p>{% endif %}
+    <h3>RTM requirement-to-test trace</h3>
+    {% if rtm_rows %}<div class="table-wrap"><table><thead><tr><th>Requirement</th><th>Coverage status</th><th>Scenario IDs</th><th>Test Case IDs</th><th>Pytest results</th><th>Execution evidence</th></tr></thead><tbody>
+      {% for item in rtm_rows %}
+      <tr><td class="mono">{{ item.get('requirement_id','') }} · {{ item.get('requirement_type','') }}<br>{{ item.get('description','') }}</td><td>{{ item.get('coverage_status','Not recorded') }}</td><td>{{ item.get('scenario_ids',[])|join(', ') }}</td><td>{{ item.get('test_case_ids',[])|join(', ') }}</td><td>{{ item.get('pytest_results',[]) }}</td><td>{{ item.get('execution_evidence',{}) }}</td></tr>
+      {% endfor %}
+    </tbody></table></div>{% else %}<p class="quiet">No RTM rows were persisted for this run.</p>{% endif %}
+    <h3>Agent 1 requirements</h3>
+    {% if requirements %}<div class="table-wrap"><table><thead><tr><th>ID</th><th>Type</th><th>Requirement / rule</th><th>Source / metadata</th><th>Gaps / ambiguity</th></tr></thead><tbody>
+      {% for item in requirements %}
+      <tr><td class="mono">{{ item.get('id', item.get('requirement_id','')) }}</td><td>{{ item.get('type', item.get('requirement_type','')) }}</td><td>{{ item.get('description', item.get('text','')) }}</td><td>{{ item.get('source', item.get('source_metadata','Not recorded')) }}</td><td>{{ item.get('gap', item.get('ambiguity','')) }}</td></tr>
+      {% endfor %}
+    </tbody></table></div>{% else %}<p class="quiet">No persisted requirements.</p>{% endif %}
+    <h3>Agent 2 scenarios</h3>
+    {% if scenarios %}<div class="table-wrap"><table><thead><tr><th>ID</th><th>Kind</th><th>Scenario</th><th>Requirement IDs</th><th>Expected result</th></tr></thead><tbody>
+      {% for item in scenarios %}
+      <tr><td class="mono">{{ item.get('id', item.get('scenario_id','')) }}</td><td>{{ item.get('kind', item.get('scenario_type','')) }}</td><td>{{ item.get('title', item.get('description','')) }}</td><td>{{ item.get('requirement_ids', item.get('requirement_id','')) }}</td><td>{{ item.get('expected_result', item.get('expected_outcome','')) }}</td></tr>
+      {% endfor %}
+    </tbody></table></div>{% else %}<p class="quiet">No persisted scenarios.</p>{% endif %}
+  </section>
+  <section id="agent4">
+    <h2>Outcome, priority, testing type, and Agent 3/4 detail</h2>
+    <h3>Priority and testing-type distribution</h3>
+    <div class="grid">
+      <div class="kv"><b>Priority counts</b>{% for priority, count in priority_counts.items() %}{{ priority }}: {{ count }}{% if not loop.last %}<br>{% endif %}{% else %}Not recorded{% endfor %}</div>
+      <div class="kv"><b>Testing-type counts</b>{% for kind, count in testing_type_counts.items() %}{{ kind }}: {{ count }}{% if not loop.last %}<br>{% endif %}{% else %}Not recorded{% endfor %}</div>
+      <div class="kv"><b>Outcome counts</b>PASS: {{ pass_count }}<br>FAIL/ERROR: {{ failure_count }}<br>SKIP: {{ skip_count }}</div>
+    </div>
+    <h3>Agent 3 case inventory</h3>
+    <div class="grid">
+      <div class="kv"><b>Case status counts</b>{% for status, count in case_statuses.items() %}{{ status }}: {{ count }}{% if not loop.last %}<br>{% endif %}{% else %}Not recorded{% endfor %}</div>
+      <div class="kv"><b>Scenario kind counts</b>{% for kind, count in scenario_kinds.items() %}{{ kind }}: {{ count }}{% if not loop.last %}<br>{% endif %}{% else %}Not recorded{% endfor %}</div>
+      <div class="kv"><b>Agent 4 decision</b>{{ automation_decision|default('Not recorded') }}</div>
+      <div class="kv"><b>Locator mode</b>{{ locator_mode|default('Not recorded') }}</div>
+    </div>
+    <h3>Agent 4 exclusions and recorded reasons</h3>
+    {% if exclusions %}<div class="table-wrap"><table><thead><tr><th>Test Case ID</th><th>Status</th><th>Reason code</th><th>Reason / remediation</th></tr></thead><tbody>
+      {% for item in exclusions %}
+      <tr><td class="mono">{{ item.get('test_case_id', item.get('id','')) }}</td><td>{{ item.get('status','EXCLUDED') }}</td><td>{{ item.get('reason_code','Not recorded') }}</td><td>{{ item.get('reason','Not recorded') }} · remediation: {{ item.get('required_action','Not recorded') }}</td></tr>
+      {% endfor %}
+    </tbody></table></div>{% else %}<p class="quiet">No Agent 4 exclusions were recorded.</p>{% endif %}
+    <h3>Agent 3 test cases</h3>
+    {% if cases %}<div class="table-wrap"><table><thead><tr><th>ID</th><th>Title</th><th>Status</th><th>Automation</th><th>Expected result</th></tr></thead><tbody>
+      {% for item in cases %}
+      <tr><td class="mono">{{ item.get('id', item.get('test_case_id','')) }}</td><td>{{ item.get('title', item.get('name','')) }}</td><td>{{ item.get('status','Not recorded') }}</td><td>{{ item.get('automation_classification', item.get('automation_status','Not recorded')) }}</td><td>{{ item.get('expected_result', item.get('expected_outcome','')) }}</td></tr>
+      {% endfor %}
+    </tbody></table></div>{% else %}<p class="quiet">No persisted Agent 3 cases.</p>{% endif %}
+  </section>
+  <section id="defects">
+    <h2>Human defect review, approval, and retest</h2>
+    {% if defects %}<div class="table-wrap"><table><thead><tr><th>Defect</th><th>Review state</th><th>Reviewer</th><th>Retest / notes</th><th>Approval history</th></tr></thead><tbody>
+      {% for item in defects %}
+      <tr><td>{{ item.get('title', item.get('summary', item.get('defect_id','Not recorded'))) }}</td><td>{{ item.get('approval_status', item.get('status','Not recorded')) }}</td><td>{{ item.get('reviewer','Not recorded') }}</td><td>{{ item.get('retest_status', item.get('approval_note', item.get('note','Not recorded'))) }}</td><td>{% for event in item.get('approval_history', []) %}{{ event.get('status','') }} · {{ event.get('reviewer','') }} · {{ event.get('at','') }} · {{ event.get('note','') }}{% if not loop.last %}<br>{% endif %}{% else %}Not recorded{% endfor %}</td></tr>
+      {% endfor %}
+    </tbody></table></div>{% else %}<p class="quiet">No human defect review or approval records were stored. Automated execution results are not treated as human-approved defects.</p>{% endif %}
+  </section>
+  <section id="evidence">
+    <h2>Evidence, screenshots, and checksums</h2>
+    <p>Evidence classification is shown per run; each checksum below is calculated from the persisted file. The report's own checksum is registered separately in the run artifact registry.</p>
+    {% if evidence %}<div class="table-wrap"><table><thead><tr><th>Artifact</th><th>Classification</th><th>Path</th><th>Size</th><th>SHA-256</th></tr></thead><tbody>
+      {% for item in evidence %}
+      <tr><td>{{ item.label }}{% if item.key == 'pytest_html' %} · <a href="/run/{{ run_id }}/artifact/pytest_html/view">View</a>{% elif item.key == 'junit_xml' %} · <a href="/run/{{ run_id }}/artifact/junit_xml">Download</a>{% endif %}</td><td>{{ item.classification }}</td><td class="mono">{{ item.path }}</td><td>{{ item.size_bytes }}</td><td class="mono">{{ item.sha256 }}</td></tr>
+      {% endfor %}
+    </tbody></table></div>{% else %}<p class="quiet">No registered evidence files.</p>{% endif %}
+    {% for item in screenshots %}<figure><img alt="{{ item.label }} · {{ item.sha256 }}" src="data:{{ item.mime }};base64,{{ item.data }}"><figcaption>{{ item.label }} · SHA-256 {{ item.sha256 }}</figcaption></figure>{% else %}<p class="quiet">No registered screenshots were available.</p>{% endfor %}
+    <h3>Execution log</h3><details><summary>Show sanitized log output</summary><pre>{{ log_content }}</pre></details>
+  </section>
+  <footer class="quiet"><p>Generated from persisted run artifacts by Agent 6. Validated results: <strong data-validated-result-count="{{ validated_result_count }}">{{ validated_result_count }}</strong>. No external Jira or AI write is implied.</p></footer>
+</main>
+<script>
+  const filter = document.getElementById("result-filter");
+  filter.addEventListener("input", () => {
+    const query = filter.value.trim().toLowerCase();
+    document.querySelectorAll("#result-table tbody tr").forEach(row => {
+      row.hidden = !row.textContent.toLowerCase().includes(query);
+    });
+  });
+</script>
+</body>
+</html>

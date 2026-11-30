@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% from '_components.html' import status_badge, empty_state %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('index') }}">Mission Control</a> / Issue search</p>
+<section class="hero-row">
+  <div>
+    <p class="eyebrow">JIRA ISSUE LOOKUP</p>
+    <h1>Search {{ issue_key or 'issue key' }}</h1>
+    <p class="lede">Search saved local analyses by Jira key. If there is no saved run yet, start a read-only Jira analysis for that key.</p>
+  </div>
+  {% if issue_key %}<a class="button button-primary" href="{{ url_for('new_run', story_id=issue_key) }}">Create new analysis</a>{% endif %}
+</section>
+{% if error %}<div class="error-panel" role="alert">{{ error }}</div>{% endif %}
+{% if matches %}
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">SAVED ANALYSES</p><h2>{{ matches|length }} run(s) for {{ issue_key }}</h2></div></div>
+  <div class="table-wrap issue-search-table-wrap">
+    <table class="issue-search-table">
+      <thead><tr><th>Run ID</th><th>Summary / recorded scope</th><th>Evidence</th><th>Status</th><th>Created</th><th></th></tr></thead>
+      <tbody>
+      {% for run in matches %}
+        {% set execution = run.get('execution') or {} %}
+        {% set report = run.get('report') or {} %}
+        {% set evidence_classification = report.get('evidence_classification') or ('LIVE' if execution.get('live_execution') is sameas true else 'REPLAY' if 'REPLAY' in execution.get('execution_mode', '')|upper else 'NOT YET RECORDED') %}
+        {% set is_live_run = run.get('mode', '')|lower == 'live' or execution.get('live_execution') is sameas true or 'LIVE' in execution.get('execution_mode', '')|upper %}
+        {% set run_summary = (report.get('summary') or 'Live execution scope not recorded') if is_live_run else ('Report summary: ' ~ report.get('summary') if report.get('summary') else run.requirement_summary) %}
+        <tr>
+          <td class="mono">{{ run.run_id }}</td>
+          <td>{% if is_live_run and report.get('summary') %}Recorded scope: {% endif %}{{ run_summary or 'No summary saved' }}</td>
+          <td>{{ evidence_classification }}</td>
+          <td>{{ status_badge(run.status) }}</td>
+          <td>{{ run.created_at }}</td>
+          <td><a class="text-link" href="{{ url_for('run_detail', run_id=run.run_id) }}">Open output →</a></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+{{ empty_state('No saved run for ' ~ issue_key, 'Create a new analysis to fetch this issue from Jira and generate its agent outputs.', url_for('new_run', story_id=issue_key), 'Analyze this Jira issue') }}
+{% endif %}
+{% endblock %}

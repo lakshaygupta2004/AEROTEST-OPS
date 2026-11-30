@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_components.html' import artifact_link, empty_state, story_tabs, run_context %}
+{% block content %}
+{{ story_tabs(run, 'evidence_view') }}
+<section class="hero-row"><div><p class="eyebrow">EVIDENCE VAULT</p><h1>Run evidence</h1>{{ run_context(run) }}<p class="lede">Execution artifacts and discovery evidence are explicitly classified and kept separate.</p></div></section>
+{% include '_public_prebooking.html' %}
+{% include '_mysql_evidence.html' %}
+<section class="panel">
+  <form class="filter-bar" method="get">
+    {% for key, label in [('evidence_type', 'Evidence Type'), ('classification', 'Classification'), ('test_case_id', 'Test Case ID'), ('agent', 'Agent')] %}
+    <label>{{ label }}<select name="{{ key }}"><option value="">All</option>{% for value in data.options[key] %}<option value="{{ value }}" {% if data.selected[key] == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+    {% endfor %}
+    <button class="button button-small" type="submit">Apply filters</button>
+  </form>
+  <p class="field-help">Case links are shown only when recorded in the evidence manifest or execution report. File time is the filesystem last-modified time, not a separately recorded generation time. SHA-256 is calculated from the current file.</p>
+  {% if data['items'] %}<div class="table-wrap"><table><thead><tr><th>Evidence type</th><th>Classification</th><th>Agent</th><th>Test case IDs</th><th>Size</th><th>Generated time</th><th>File modified (UTC)</th><th>SHA-256</th><th>Artifact</th></tr></thead><tbody>
+  {% for item in data['items'] %}<tr><td>{{ item.type }}</td><td><span class="evidence-classification">{{ item.classification }}</span></td><td>{{ item.agent }}</td><td>{{ item.test_case_ids|join(', ') or 'Not recorded' }}</td><td>{{ item.size_bytes }} bytes</td><td>{{ item.generated_at or 'Not recorded' }}</td><td>{{ item.file_modified_at }}</td><td><code>{{ item.sha256 }}</code></td><td>{% if item.artifact_key and artifact_exists(run, item.artifact_key) %}{{ artifact_link(run.run_id, item.artifact_key, 'Download ' ~ item.classification) }}{% else %}<code>{{ item.path or '—' }}</code>{% endif %}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{{ empty_state('No evidence available', 'Execution and discovery evidence will appear here when produced.') }}{% endif %}
+</section>
+{% endblock %}

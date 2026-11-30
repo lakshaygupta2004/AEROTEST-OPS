@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% from '_components.html' import story_tabs, run_context %}
+{% block content %}
+{{ story_tabs(run, 'automation_view') }}
+<section class="hero-row">
+  <div><p class="eyebrow">AGENT 4 · SCRIPT VIEWER</p><h1>Generated Python source</h1>{{ run_context(run) }}<p class="lede"><code>{{ relative_path }}</code></p></div>
+  <a class="button button-quiet" href="{{ url_for('automation_view', run_id=run.run_id) }}">Back to Automation</a>
+</section>
+<section class="panel script-viewer" aria-label="Generated Python source code">
+  <pre><code>{{ content }}</code></pre>
+</section>
+{% endblock %}

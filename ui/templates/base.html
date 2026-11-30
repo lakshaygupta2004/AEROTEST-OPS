@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ title }} · AEROTEST OPS</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    {% block page_styles %}{% endblock %}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <div class="app-frame">
+      <aside class="sidebar" id="workspace-sidebar">
+        <a class="brand" href="{{ url_for('index') }}">
+          <span class="brand-mark" aria-hidden="true">AO</span>
+          <span>AEROTEST OPS<small>IRCTC AIR · TESTOPS</small></span>
+        </a>
+        <nav class="side-nav" aria-label="Primary navigation">
+          <details class="nav-section" {% if run is not defined %}open{% endif %}>
+          <summary class="nav-caption">WORKSPACE</summary>
+          <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}aria-current="page"{% endif %}><span aria-hidden="true">⌂</span> Mission Control</a>
+          <a href="{{ url_for('new_run') }}" {% if request.endpoint == 'new_run' %}aria-current="page"{% endif %}><span aria-hidden="true">＋</span> New Run</a>
+          <a href="{{ url_for('pipeline_runs') }}" {% if request.endpoint == 'pipeline_runs' %}aria-current="page"{% endif %}><span aria-hidden="true">▥</span> Pipeline Runs</a>
+          <a href="{{ url_for('automation_lab') }}" {% if request.endpoint == 'automation_lab' %}aria-current="page"{% endif %}><span aria-hidden="true">⌘</span> Automation Lab</a>
+          <a href="{{ url_for('execution_center') }}" {% if request.endpoint == 'execution_center' %}aria-current="page"{% endif %}><span aria-hidden="true">▶</span> Execution Center</a>
+          <a href="{{ url_for('evidence_vault') }}" {% if request.endpoint == 'evidence_vault' %}aria-current="page"{% endif %}><span aria-hidden="true">▣</span> Evidence Vault</a>
+          <a href="{{ url_for('global_traceability') }}" {% if request.endpoint == 'global_traceability' %}aria-current="page"{% endif %}><span aria-hidden="true">⌗</span> Traceability</a>
+          <a href="{{ url_for('global_defects') }}" {% if request.endpoint == 'global_defects' %}aria-current="page"{% endif %}><span aria-hidden="true">!</span> Defects</a>
+          <a href="{{ url_for('reports') }}" {% if request.endpoint == 'reports' %}aria-current="page"{% endif %}><span aria-hidden="true">▤</span> Reports & exports</a>
+          </details>
+          {% if run is defined %}
+          <details class="nav-section" open>
+          <summary class="nav-caption nav-run">RUN · {{ run.run_id }}</summary>
+          <a href="{{ url_for('run_detail', run_id=run.run_id) }}" {% if request.endpoint == 'run_detail' %}aria-current="page"{% endif %}><span aria-hidden="true">◉</span> Run overview</a>
+          <a href="{{ url_for('requirements_view', run_id=run.run_id) }}" {% if request.endpoint == 'requirements_view' %}aria-current="page"{% endif %}><span aria-hidden="true">01</span> Requirements</a>
+          <a href="{{ url_for('scenarios_view', run_id=run.run_id) }}" {% if request.endpoint == 'scenarios_view' %}aria-current="page"{% endif %}><span aria-hidden="true">02</span> Scenarios</a>
+          <a href="{{ url_for('test_cases_view', run_id=run.run_id) }}" {% if request.endpoint == 'test_cases_view' %}aria-current="page"{% endif %}><span aria-hidden="true">03</span> Test cases</a>
+          <a href="{{ url_for('automation_view', run_id=run.run_id) }}" {% if request.endpoint == 'automation_view' %}aria-current="page"{% endif %}><span aria-hidden="true">04</span> Automation</a>
+          <a href="{{ url_for('execution_view', run_id=run.run_id) }}" {% if request.endpoint == 'execution_view' %}aria-current="page"{% endif %}><span aria-hidden="true">05</span> Execution</a>
+          <a href="{{ url_for('run_reports_view', run_id=run.run_id) }}" {% if request.endpoint == 'run_reports_view' %}aria-current="page"{% endif %}><span aria-hidden="true">06</span> Reports</a>
+          <a href="{{ url_for('rtm_view', run_id=run.run_id) }}" {% if request.endpoint == 'rtm_view' %}aria-current="page"{% endif %}><span aria-hidden="true">07</span> RTM</a>
+          <a href="{{ url_for('evidence_view', run_id=run.run_id) }}" {% if request.endpoint == 'evidence_view' %}aria-current="page"{% endif %}><span aria-hidden="true">08</span> Evidence</a>
+          <a href="{{ url_for('run_defects_view', run_id=run.run_id) }}" {% if request.endpoint == 'run_defects_view' %}aria-current="page"{% endif %}><span aria-hidden="true">09</span> Defects</a>
+          </details>
+          {% endif %}
+        </nav>
+        <div class="sidebar-foot"><span class="live-dot" aria-hidden="true"></span><span>{{ 'Live-capable mode' if live_irctc_enabled or live_jira_enabled or live_openai_enabled else 'Local replay mode' }}<small>{{ 'Pre-booking inspection requires per-run approval · no authentication or transactions' if live_login_popup_enabled else 'Live public search/results only · no fare, login, booking, or payment actions' }}</small></span></div>
+      </aside>
+      <button class="sidebar-backdrop" type="button" aria-label="Close navigation" tabindex="-1"></button>
+      <div class="workspace">
+        <header class="topbar">
+          <div class="topbar-heading"><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="workspace-sidebar"><span aria-hidden="true">☰</span><span class="sr-only">Open navigation</span></button><div class="topbar-title">{{ title }}</div></div>
+          <div class="topbar-right">
+            <form class="issue-search-form" method="get" action="{{ url_for('search_issue') }}" role="search">
+              <label class="sr-only" for="issue-key-search">Search Jira issue key</label>
+              <input id="issue-key-search" name="issue_key" type="search" value="{{ request.args.get('issue_key', '') }}" placeholder="Search issue key, e.g. KEY-1" pattern="[A-Za-z][A-Za-z0-9_]*-[1-9][0-9]*" required>
+              <button class="button button-small" type="submit">Search</button>
+            </form>
+            <span class="environment-pill"><span aria-hidden="true">●</span> {{ 'INTEGRATIONS ENABLED' if live_irctc_enabled or live_jira_enabled or live_openai_enabled else 'REPLAY / OFFLINE' }}</span>
+            <span class="model-status model-status-checking" id="model-status" role="status" aria-live="polite">Checking AI status…</span>
+            <a class="button button-small" href="{{ url_for('new_run') }}">New run</a>
+          </div>
+        </header>
+        <main class="container" id="main-content" tabindex="-1">
+          {% with messages = get_flashed_messages() %}
+            {% if messages %}
+              <div class="notice" role="status" aria-live="polite">
+                {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+          {% block content %}{% endblock %}
+        </main>
+        <footer class="footer">Replay and live evidence are classified separately. Live integrations require separate approval. Build {{ build_version }}</footer>
+      </div>
+    </div>
+    {% block scripts %}{% endblock %}
+    <script src="{{ url_for('static', filename='navigation.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='model_status.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='form_progress.js') }}" defer></script>
+  </body>
+</html>

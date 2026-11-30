@@ -1,0 +1,20 @@
+{% set execution = run.get('execution', {}) %}
+{% set journey = execution.get('public_prebooking', {}) %}
+{% set mysql = execution.get('mysql_evidence_verification', {}) %}
+{% if mysql or (run.get('story_id') == 'KEY-6' and execution.get('live_execution') and execution.get('status') == 'PASSED' and journey.get('status') == 'PASS' and journey.get('evidence_validation_status') == 'VERIFIED') %}
+<section class="panel" aria-labelledby="mysql-evidence-title">
+  <h2 id="mysql-evidence-title">Isolated MySQL evidence verification</h2>
+  <p>Separate local integration evidence. This does not change browser test counts or prove persistence in the public IRCTC database. Existing business tables are not modified.</p>
+  {% if mysql %}<p><strong>Status:</strong> {{ mysql.get('status', 'NOT_RECORDED') }} · <strong>Reviewed by:</strong> {{ mysql.get('reviewer', 'Not recorded') }}</p>
+  {% if artifact_exists(run, 'mysql_evidence_verification') %}{{ artifact_link(run.run_id, 'mysql_evidence_verification', 'Download MySQL verification JSON') }}{% endif %}{% endif %}
+  {% if run.get('story_id') == 'KEY-6' and execution.get('live_execution') and execution.get('status') == 'PASSED' and journey.get('status') == 'PASS' and journey.get('evidence_validation_status') == 'VERIFIED' %}
+  <form method="post" action="{{ url_for('verify_run_mysql_evidence', run_id=run.run_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="mysql-reviewer">Reviewer identity</label>
+    <input id="mysql-reviewer" name="reviewer" required maxlength="200" autocomplete="name">
+    <label><input type="checkbox" name="confirm_mysql" value="yes" required> Approve creation of the isolated AEROTEST evidence table and this run's test record, followed by independent read-back.</label>
+    <button class="button" type="submit">Verify local MySQL evidence</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}

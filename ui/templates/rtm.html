@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% from '_components.html' import status_badge, empty_state, story_tabs %}
+{% block content %}
+{{ story_tabs(run, 'rtm_view') }}
+<section class="hero-row"><div><p class="eyebrow">TRACEABILITY · AGENT 7</p><h1>Requirements Traceability Matrix</h1><p class="lede">Filter requirement mappings by scenario, case, automation, execution, evidence, and defect state.</p></div></section>
+<section class="panel">
+  <form class="filter-bar" method="get">
+    {% for key, label in [('requirement','Requirement'),('scenario_kind','Scenario Kind'),('test_case_status','Test Case status'),('automation_status','Automation status'),('execution_status','Execution status'),('evidence_classification','Evidence classification'),('defect_status','Defect status')] %}
+    <label>{{ label }}<select name="{{ key }}"><option value="">All</option>{% for value in filters.get(key, []) %}<option value="{{ value }}" {% if request.args.get(key) == value %}selected{% endif %}>{{ value }}</option>{% endfor %}</select></label>
+    {% endfor %}
+  </form>
+  {% if rows %}<div class="table-wrap"><table><thead><tr><th>Requirement</th><th>Scenario kind</th><th>Scenarios</th><th>Test cases</th><th>Case status</th><th>Automation</th><th>Execution</th><th>Evidence</th><th>Coverage</th></tr></thead><tbody>
+  {% for row in rows %}<tr>
+    <td><span class="mono">{{ row.requirement_id }}</span><br>{{ row.description }}</td>
+    <td>{{ row.scenario_kinds|join(', ') or '—' }}</td>
+    <td class="mono">{{ row.scenario_ids|join(', ') or '—' }}</td><td class="mono">{{ row.test_case_ids|join(', ') or '—' }}</td>
+    <td>{{ row.test_case_statuses|join(', ') or '—' }}</td>
+    <td>{{ row.coverage_status }}</td><td>{% for state in (row.execution_statuses or {}).values() %}{{ state }}{% if not loop.last %}, {% endif %}{% else %}NOT_EXECUTED{% endfor %}</td>
+    <td>{% for evidence in (row.execution_evidence or {}).values() %}{{ evidence.classification|default('NOT_RECORDED') }}{% if not loop.last %}, {% endif %}{% else %}N/A{% endfor %}</td><td>{{ status_badge(row.coverage_status) }}</td>
+  </tr>{% endfor %}</tbody></table></div>
+  {% else %}{{ empty_state('No matching traceability rows', 'Try clearing one or more filters.') }}{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='rtm_filters.js') }}" defer></script>{% endblock %}

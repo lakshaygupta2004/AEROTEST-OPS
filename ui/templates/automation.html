@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% from '_components.html' import status_badge, artifact_link, empty_state, story_tabs, run_context %}
+{% block content %}
+{{ story_tabs(run, 'automation_view') }}
+<section class="hero-row">
+  <div><p class="eyebrow">AGENT 4 · AUTOMATION</p><h1>Automation plan</h1>{{ run_context(run) }}<p class="lede">Eligibility, locator evidence, generated Python project, validation, and Agent 5 handoff.</p></div>
+  <div>
+    {% if data.can_start_live %}
+    <form method="post" action="{{ url_for('start_live_irctc', run_id=run.run_id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% if data.negative_datasets %}
+      <label for="negative-dataset">Negative validation source example</label>
+      <select id="negative-dataset" name="negative_dataset" required>{% for item in data.negative_datasets %}<option value="{{ item.dataset }}" {% if request.form.get('negative_dataset') == item.dataset %}selected{% endif %}>{{ item.dataset }} — {{ item.origin_code }} → {{ item.destination_code }}</option>{% endfor %}</select>
+      <label><input type="checkbox" name="confirm_negative" value="yes" required> Confirm this public negative-route/date check; no fare, login or transaction actions.</label>
+      <p class="field-help">KEY-5 earlier-return checks do not assert the same-day outcome; that boundary requires a separate reset/discovery observation.</p>
+      {% endif %}
+      <button class="button button-primary" type="submit">Run live IRCTC public search + results</button>
+    </form>
+    {% endif %}
+    {% if data.can_resume %}
+    <form method="post" action="{{ url_for('automation_view', run_id=run.run_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-primary" type="submit">Run / Resume Agent 4</button></form>
+    {% elif data.is_immutable %}
+    <span class="quiet-label">Historical run · read only</span>
+    {% endif %}
+  </div>
+</section>
+{% if error %}<div class="notice" role="alert">{{ error }}</div>{% endif %}
+{% if data.prebooking_source_error %}<div class="notice" role="alert">Pre-booking source blocker: {{ data.prebooking_source_error }}</div>{% endif %}
+{% if data.can_start_prebooking %}
+<section class="panel">
+  <h2>Optional public pre-booking validation</h2>
+  <p>For one-way KEY-1/KEY-3 source examples, use the stated dates, counts, class/fallback and LOWEST_PRICE or FIRST_AVAILABLE strategy; verify Results values, fares and popup controls (filters/sorting are outside those stories). For KEY-2 round trips, verify source traveller counts/class/dates and dynamically select FIRST_AVAILABLE outward/return itineraries and fares. Both inspect and close the login popup. No credentials, authentication, passenger entry or transactions. The search-only action above is unchanged.</p>
+  <form method="post" action="{{ url_for('start_public_prebooking', run_id=run.run_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if data.prebooking_datasets %}
+    <label for="prebooking-dataset">Source dataset / example</label>
+    <select id="prebooking-dataset" name="prebooking_dataset" required>{% for name in data.prebooking_datasets %}<option value="{{ name }}" {% if request.form.get('prebooking_dataset') == name %}selected{% endif %}>{{ name }}</option>{% endfor %}</select>
+    {% if run.story_id == 'KEY-2' %}<label><input type="checkbox" name="approve_first_available" value="yes" {% if request.form.get('approve_first_available') == 'yes' %}checked{% endif %}> If this dataset has no fare strategy, approve FIRST_AVAILABLE as a human test policy, not a Jira requirement. Do not add a cabin-class fallback.</label>{% endif %}
+    {% endif %}
+    <label for="prebooking-reviewer">Approved by</label>
+    <input id="prebooking-reviewer" name="reviewer" required maxlength="200" value="{{ request.form.get('reviewer', '') }}" autocomplete="name">
+    <label><input type="checkbox" name="confirm_prebooking" value="yes" required> I authorize public pre-booking inspection and login popup open/close only, without authentication or transactions.</label>
+    <button class="button button-primary" type="submit">Run approved pre-booking checks</button>
+  </form>
+</section>
+{% endif %}
+{% include '_public_prebooking.html' %}
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">ELIGIBILITY</p><h2>Case intake</h2></div>{{ status_badge(data.planning_status) }}</div>
+  <dl class="data-grid">
+    <div class="data-row"><dt>Total Agent 3 cases</dt><dd>{{ data.total_cases }}</dd></div>
+    <div class="data-row"><dt>Eligible cases</dt><dd>{{ data.eligible_count }}</dd></div>
+    <div class="data-row"><dt>Excluded cases</dt><dd>{{ data.excluded_count }}</dd></div>
+    <div class="data-row"><dt>Locator mode</dt><dd>{{ data.locator_mode }}</dd></div>
+    <div class="data-row"><dt>Fresh Agent 4 live validation</dt><dd>{{ data.live_locator_validation_status }}</dd></div>
+    <div class="data-row"><dt>Locator registry</dt><dd>{{ data.locator_registry_status }}</dd></div>
+    <div class="data-row"><dt>Planning status</dt><dd>{{ data.planning_status }}</dd></div>
+  </dl>
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">AGENT 3 → AGENT 4</p><h2>Priority and intake preview</h2></div></div>
+  <dl class="data-grid">
+    {% for priority in ['P1', 'P2', 'P3', 'UNASSIGNED'] %}
+    <div class="data-row"><dt>{{ priority }} cases</dt><dd>{{ data.priority_counts[priority] }}</dd></div>
+    {% endfor %}
+  </dl>
+  {% if data.priority_cases %}
+  <div class="table-wrap"><table class="priority-preview-table">
+    <thead><tr><th>Test case</th><th>Priority</th><th>Priority reason</th><th>Priority source</th><th>Primary testing type</th><th>Secondary testing types</th><th>Agent 4 intake</th></tr></thead>
+    <tbody>{% for item in data.priority_cases %}
+      <tr>
+        <td class="mono">{{ item.id }}</td>
+        <td>{{ item.priority }}</td>
+        <td>{{ item.priority_reason }}</td>
+        <td>{{ item.priority_source }}</td>
+        <td>{{ item.primary_testing_type }}</td>
+        <td>{{ item.secondary_testing_types }}</td>
+        <td>{{ item.agent4_status }}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="quiet-label">No Agent 3 cases are available for prioritization.</p>{% endif %}
+  <p class="field-help">Priority reasons, sources, and testing types are shown only when recorded in the run; missing metadata is not inferred.</p>
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">GENERATED PROJECT</p><h2>Build and quality</h2></div></div>
+  <dl class="data-grid">
+    <div class="data-row"><dt>Generated Python tests</dt><dd>{{ data.generated_test_count }}</dd></div>
+    <div class="data-row"><dt>Python files</dt><dd>{{ data.python_files|length }}</dd></div>
+    <div class="data-row"><dt>Compileall</dt><dd>{{ data.compileall_status }}</dd></div>
+    <div class="data-row"><dt>Pytest collection</dt><dd>{{ data.collection_status }}</dd></div>
+    <div class="data-row"><dt>Static scan</dt><dd>{{ data.static_scan_status }}</dd></div>
+    <div class="data-row"><dt>Secret scan</dt><dd>{{ data.secret_scan_status }}</dd></div>
+    <div class="data-row"><dt>Quality gate</dt><dd>{{ data.quality_gate_status }}</dd></div>
+    <div class="data-row"><dt>Autonomous decision</dt><dd>{{ data.auto_approval_status }}</dd></div>
+    <div class="data-row"><dt>Package status</dt><dd>{{ data.package_status }}</dd></div>
+    <div class="data-row"><dt>Agent 5 handoff</dt><dd>{{ data.handoff_status }}</dd></div>
+  </dl>
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">PYTHON PROJECT</p><h2>Generated files and pytest nodes</h2></div></div>
+  {% if data.python_files %}<ul>{% for path in data.python_files %}<li>{% if data.project_available %}<a href="{{ url_for('automation_script_view', run_id=run.run_id, path=path) }}"><code>{{ path }}</code></a>{% else %}<code>{{ path }}</code>{% endif %}</li>{% endfor %}</ul>{% else %}{{ empty_state('No Python project generated', 'The project will appear here after Agent 4 planning.') }}{% endif %}
+  {% if data.pytest_node_ids %}<h3>Pytest node IDs</h3><ul>{% for node in data.pytest_node_ids %}<li><code>{{ node }}</code></li>{% endfor %}</ul>{% endif %}
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">ARTIFACTS</p><h2>Plan and handoff</h2></div></div>
+  <div class="artifact-list">
+    {% if data.has_plan %}{{ artifact_link(run.run_id, 'agent4_plan', 'View Plan') }}{% endif %}
+    {% if data.has_exclusions %}{{ artifact_link(run.run_id, 'agent4_exclusions', 'View Exclusions') }}{% endif %}
+    {% if data.has_plan_zip %}{{ artifact_link(run.run_id, 'agent4_plan_zip', 'Download Plan ZIP') }}{% endif %}
+    {% if data.has_executable_zip %}{{ artifact_link(run.run_id, 'agent4_executable_zip', 'Download Executable ZIP') }}{% endif %}
+    {% if data.has_live_locator_validation %}{{ artifact_link(run.run_id, 'agent4_live_locator_validation', 'Agent 4 live locator validation') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_handoff') %}{{ artifact_link(run.run_id, 'agent4_handoff', 'Agent 5 Handoff') }}{% endif %}
+  </div>
+  {% if not data.has_plan and not data.has_exclusions and not data.has_plan_zip and not data.has_executable_zip and not artifact_exists(run, 'agent4_handoff') %}<p class="quiet-label">No Agent 4 artifacts are available yet.</p>{% endif %}
+  {% if data.exclusions %}<h3>Exclusion reason codes</h3><div class="table-wrap"><table><thead><tr><th>Test case</th><th>Reason code</th><th>Reason</th><th>Required action</th></tr></thead><tbody>
+    {% for item in data.exclusions %}{% for reason in item.get('reasons', []) %}<tr><td class="mono">{{ item.get('test_case_id', '—') }}</td><td class="mono">{{ reason.get('code', 'UNKNOWN') }}</td><td>{{ reason.get('reason', '—') }}</td><td>{{ reason.get('required_action', '—') }}</td></tr>{% endfor %}{% endfor %}
+  </tbody></table></div>{% endif %}
+</section>
+{% endblock %}

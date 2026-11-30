@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% from '_components.html' import status_badge, artifact_link, empty_state, story_tabs %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('index') }}">Stories</a> / {{ run.story_id }}</p>
+{{ story_tabs(run, 'scenarios') }}
+<section class="hero-row"><div><p class="eyebrow">AGENT 02 · TEST DESIGN</p><h1>Test Scenarios — {{ run.story_id }}</h1><p class="lede">Derived only from validated requirements and Jira evidence.</p></div>{{ artifact_link(run.run_id, 'scenarios', 'Download JSON') }}</section>
+<section class="panel">
+{% if config.DEBUG and run.scenario_quality_warnings %}
+<div class="notice notice-amber" role="alert"><strong>Scenario quality warnings</strong><ul>{% for warning in run.scenario_quality_warnings %}<li>{{ warning.code }} — {{ warning.scenario_id }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% if run.scenarios %}
+<div class="scenario-filters" role="group" aria-label="Filter scenarios by kind">
+  <button class="scenario-filter is-active" type="button" data-kind="all" aria-pressed="true">All</button>
+  {% for kind in ['Functional', 'Negative', 'Boundary', 'Integration', 'Non-functional'] %}<button class="scenario-filter" type="button" data-kind="{{ kind }}" aria-pressed="false">{{ kind }}</button>{% endfor %}
+</div>
+<div class="table-wrap"><table id="scenario-table"><thead><tr><th>ID</th><th>Kind</th><th>Scenario</th><th>Coverage IDs</th><th>Preconditions</th><th>Expected result</th><th>Clarification</th><th>Status</th></tr></thead><tbody>
+{% for item in run.scenarios %}<tr data-scenario-kind="{{ item.kind }}"><td class="mono">{{ item.id }}</td><td>{{ item.kind }}</td><td><strong>{{ item.name }}</strong><p class="table-detail">{{ item.description }}</p></td><td class="mono">{% for req_id in item.requirement_ids %}<a href="{{ url_for('requirements_view', run_id=run.run_id) }}">{{ req_id }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% for ambiguity_id in item.ambiguity_ids %}<span>{{ ambiguity_id }}</span>{% endfor %}</td><td><ul>{% for item_precondition in item.preconditions %}<li>{{ item_precondition }}</li>{% else %}<li>Not specified</li>{% endfor %}</ul></td><td>{{ item.expected_behavior or 'Not specified' }}</td><td>{{ item.clarification or '—' }}</td><td>{{ status_badge(item.status) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}{{ empty_state('No scenarios', 'No validated requirements were available to design scenarios.') }}{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='scenario_filters.js') }}" defer></script>{% endblock %}

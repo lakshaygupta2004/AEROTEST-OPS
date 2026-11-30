@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% from '_components.html' import status_badge, artifact_link, empty_state, story_tabs %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('index') }}">Stories</a> / {{ run.story_id }}</p>
+{{ story_tabs(run, 'test_cases') }}
+<section class="hero-row"><div><p class="eyebrow">AGENT 03 · CASE REPOSITORY</p><h1>Test Cases — {{ run.story_id }}</h1><p class="lede">Needs clarification and Blocked are separate states; automation classification is independent.</p></div>{{ artifact_link(run.run_id, 'test_cases', 'Download JSON') }}</section>
+<section class="panel">
+{% if run.cases %}
+<div class="table-wrap"><table><thead><tr><th>ID</th><th>Scenario</th><th>Primary testing type</th><th>Secondary testing types</th><th>Status</th><th>Priority</th><th>Priority reason / source</th><th>Automation classification</th><th>Test-data strategy</th><th>Expected result / clarification</th><th>Steps</th></tr></thead><tbody>
+{% for item in run.cases %}
+<tr>
+  <td class="mono">{{ item.id }}</td>
+  <td class="mono">{{ item.scenario_id }}</td>
+  <td>{{ item.primary_testing_type or item.testing_type or item.category or 'Not specified' }}</td>
+  <td>{% if item.secondary_testing_types %}{% if item.secondary_testing_types is string %}{{ item.secondary_testing_types }}{% else %}{{ item.secondary_testing_types|join(', ') }}{% endif %}{% else %}<span class="muted">None recorded</span>{% endif %}</td>
+  <td>{{ status_badge(item.status) }}</td>
+  <td>{{ item.priority or 'UNASSIGNED' }}</td>
+  <td>{{ item.priority_reason or item.priority_rationale or 'Not recorded in this run' }}<p class="table-detail">Source: {{ item.priority_source or 'Not recorded in this run' }}</p></td>
+  <td>{{ item.automation_classification }}<p class="table-detail">Candidate: {{ 'Yes' if item.automation_candidate else 'No' }}</p>{% for warning in item.warnings or [] %}<p class="table-detail">{{ warning }}</p>{% endfor %}</td>
+  <td>{% if item.test_data_strategy %}<strong>{{ item.test_data_strategy.source }}</strong><p class="table-detail">{{ item.test_data_strategy.dataset_key }}</p><p>{{ item.test_data_strategy.generation_rule }}</p><ul>{% for field in item.test_data_strategy.fields or [] %}<li><strong>{{ field.name }}</strong> · {{ field.source }}{% if field.value is not none %}: {{ field.value }}{% endif %}{% if field.rule %}<br><span class="muted">{{ field.rule }}</span>{% endif %}{% if field.runtime_variable %}<br><span class="muted">Runtime: {{ field.runtime_variable }}</span>{% endif %}</li>{% endfor %}</ul>{% for note in item.test_data_strategy.validation_notes or [] %}<p class="table-detail">{{ note }}</p>{% endfor %}{% for constraint in item.test_data_strategy.constraints or [] %}<p class="table-detail">{{ constraint }}</p>{% endfor %}{% else %}Not specified{% endif %}</td>
+  <td><strong>{{ item.expected_result or 'No defensible expected result' }}</strong>{% if item.clarification %}<p class="table-detail">{{ item.clarification }}</p>{% endif %}</td>
+  <td>{% if item.steps %}<details><summary>{{ item.steps|length }} designed steps</summary><ol>{% for step in item.steps %}<li><strong>{{ step.step_number }}. {{ step.action }}</strong><br><span class="muted">Expected: {{ step.expected_observation }}</span></li>{% endfor %}</ol></details>{% else %}<span class="muted">No executable steps</span>{% endif %}</td>
+</tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}{{ empty_state('No cases', 'No scenarios were available for test-case design.') }}{% endif %}
+</section>
+{% endblock %}

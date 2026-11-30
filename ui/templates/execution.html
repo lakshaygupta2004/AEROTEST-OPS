@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% from '_components.html' import status_badge, artifact_link, empty_state, story_tabs, run_context %}
+{% block content %}
+{{ story_tabs(run, 'execution_view') }}
+<section class="hero-row"><div><p class="eyebrow">AGENT 5 · EXECUTION</p><h1>Execution results</h1>{{ run_context(run) }}<p class="lede">Package handoff, replay or live execution, test outcomes, and evidence.</p></div>{{ status_badge(data.execution_status) }}</section>
+{% include '_public_prebooking.html' %}
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">RUN STATUS</p><h2>Execution details</h2></div></div>
+  <dl class="data-grid">
+    <div class="data-row"><dt>Agent 4 package</dt><dd>{{ data.package_status }}</dd></div>
+    <div class="data-row"><dt>Handoff</dt><dd>{{ data.handoff_status }}</dd></div>
+    <div class="data-row"><dt>Package checksum</dt><dd><code>{{ data.package_sha256 or 'Not available' }}</code></dd></div>
+    <div class="data-row"><dt>Python environment</dt><dd>{{ data.python_environment_status }}</dd></div>
+    <div class="data-row"><dt>Compileall</dt><dd>{{ data.compileall_status }}</dd></div>
+    <div class="data-row"><dt>Pytest collection</dt><dd>{{ data.collection_status }}</dd></div>
+    <div class="data-row"><dt>Execution mode</dt><dd>{{ data.execution_mode }}</dd></div>
+    <div class="data-row"><dt>Browser</dt><dd>{{ data.browser }}</dd></div>
+    <div class="data-row"><dt>Start</dt><dd>{{ data.started_at }}</dd></div>
+    <div class="data-row"><dt>End</dt><dd>{{ data.ended_at }}</dd></div>
+    <div class="data-row"><dt>Duration</dt><dd>{{ data.duration }}</dd></div>
+    <div class="data-row"><dt>Exit code</dt><dd>{{ data.exit_code }}</dd></div>
+    <div class="data-row"><dt>Status</dt><dd>{{ data.execution_status }}</dd></div>
+    <div class="data-row"><dt>Failure classification</dt><dd>{{ data.failure_classification }}</dd></div>
+  </dl>
+</section>
+<section class="panel live-browser-panel" id="live-browser-panel">
+  <div class="section-heading"><div><p class="eyebrow">LIVE BROWSER VISIBILITY</p><h2>Current Selenium browser</h2></div><span class="status" id="browser-status">NOT_STARTED</span></div>
+  <p class="field-help" id="browser-step">Waiting for browser execution</p>
+  <div class="browser-viewport"><img id="browser-screenshot" src="" alt="Latest live browser screenshot" hidden></div>
+  <dl class="data-grid">
+    <div class="data-row"><dt>Current URL</dt><dd id="browser-url">Not recorded</dd></div>
+    <div class="data-row"><dt>Last update</dt><dd id="browser-updated">Not recorded</dd></div>
+  </dl>
+  <h3>Terminal and step metadata</h3>
+  <pre class="terminal-output" id="browser-terminal"><code>Waiting for execution metadata.</code></pre>
+  <noscript><p class="field-help">Enable JavaScript to refresh the Selenium browser panel.</p></noscript>
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">PYTEST NODES</p><h2>Collected tests</h2></div></div>
+  {% if data.pytest_node_ids %}<ul>{% for node in data.pytest_node_ids %}<li><code>{{ node }}</code></li>{% endfor %}</ul>{% else %}{{ empty_state('No pytest nodes', 'The run has not produced a collected Agent 4 test suite.') }}{% endif %}
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">TEST RESULTS</p><h2>Per-case outcomes</h2></div></div>
+  {% if data.results %}<div class="table-wrap"><table><thead><tr><th>Test case</th><th>Pytest node</th><th>Status</th><th>Failure classification</th><th>Message</th></tr></thead><tbody>
+    {% for result in data.results %}<tr><td class="mono">{{ result.get('test_case_id', '—') }}</td><td class="mono">{{ result.get('pytest_node_id', '—') }}</td><td>{{ result.get('status', 'UNKNOWN') }}</td><td>{{ result.get('failure_classification', 'NONE') }}</td><td>{{ result.get('message', result.get('failure_message', '—')) }}</td></tr>{% endfor %}
+  </tbody></table></div>{% else %}{{ empty_state('No execution results', 'Agent 5 has not executed a package for this run.') }}{% endif %}
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">REPORTS & EVIDENCE</p><h2>Execution artifacts</h2></div></div>
+  <div class="artifact-list">{% for key, label in data.artifacts %}{{ artifact_link(run.run_id, key, label) }}{% endfor %}</div>
+  {% if not data.artifacts %}<p class="quiet-label">No execution reports are available yet.</p>{% endif %}
+  <h3>Terminal output</h3>
+  {% if data.logs %}{% for log in data.logs %}
+  <details class="terminal-panel" {% if loop.first %}open{% endif %}>
+    <summary>{{ log.label }}</summary>
+    <pre><code>{{ log.content }}</code></pre>
+  </details>
+  {% endfor %}{% else %}<p class="quiet-label">No terminal output has been recorded for this run.</p>{% endif %}
+  <h3>Screenshots</h3>
+  {% if data.screenshots %}<ul>{% for key, label in data.screenshots %}<li>{{ artifact_link(run.run_id, key, label) }}</li>{% endfor %}</ul>{% else %}<p class="quiet-label">No live execution screenshots recorded.</p>{% endif %}
+  <p>Evidence manifest: {% if run.artifacts.get('evidence_manifest') %}{{ artifact_link(run.run_id, 'evidence_manifest', 'View evidence manifest') }}{% else %}Not available{% endif %}</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='browser_panel.js') }}" defer></script>
+{% endblock %}

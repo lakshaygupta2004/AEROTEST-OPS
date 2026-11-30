@@ -1,0 +1,169 @@
+{% extends 'base.html' %}
+{% from '_components.html' import status_badge, pipeline_status, artifact_link, empty_state, story_tabs %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('index') }}">Mission Control</a> / <span>{{ run.run_id }}</span></p>
+{{ story_tabs(run, 'assistant') }}
+{% set execution = run.get('execution', {}) %}
+{% set report = run.get('report', {}) %}
+{% set is_live_run = run.get('mode', '')|lower == 'live' or execution.get('live_execution') is sameas true or 'LIVE' in execution.get('execution_mode', '')|upper %}
+<section class="hero-row">
+  <div>
+    <div class="run-stamp-row"><span class="issue-stamp">STORY {{ run.story_id }}</span><span class="mode-label">{{ run.analysis_model or 'Deterministic local' }}</span><span class="mode-label">{{ run.agent_policy_version or 'Legacy pre-correction policy' }}</span>{% if run.source_issue and run.source_issue.url %}<a class="mode-label" href="{{ run.source_issue.url }}" target="_blank" rel="noopener noreferrer">JIRA SOURCE ↗</a>{% endif %}</div>
+    <p class="eyebrow">RUN CONTROL · {{ run.mode|upper }}</p>
+    <h1>Analysis run</h1>
+    {% if is_live_run %}<p class="run-brief"><strong>Recorded scope:</strong> {{ report.get('summary') or 'Live execution scope not recorded.' }}</p>{% elif run.requirement_summary %}<p class="run-brief">{{ run.requirement_summary }}</p>{% endif %}
+    <div class="run-meta"><span>Run <strong class="mono">{{ run.run_id }}</strong></span><span>Created <strong>{{ run.created_at }}</strong></span><span>Workflow {{ status_badge(stage_state.workflow_status) }}</span><span>Evidence classification <strong>{{ run.get('report', {}).get('evidence_classification') or ('LIVE' if run.execution.get('live_execution') is sameas true else 'REPLAY' if 'REPLAY' in run.execution.get('execution_mode', '')|upper else 'NOT YET RECORDED') }}</strong></span></div>
+    <p class="field-help"><strong>Execution policy:</strong> Live integrations require separate approval and are classified independently from replay. Replay is never represented as live execution.</p>
+  </div>
+  {% if run.incremental_processing %}
+  <section class="panel compact-panel" aria-label="Incremental processing summary">
+    <p class="eyebrow">CHANGE IMPACT</p>
+    <p>Baseline: <strong class="mono">{{ run.incremental_processing.baseline_run_id or 'First run' }}</strong></p>
+    <p>{{ run.incremental_processing.requirements_added_or_modified|length }} added/modified requirement(s) · {{ run.incremental_processing.requirements_reused|length }} reused Agent 1 record(s)</p>
+    <p>{{ run.incremental_processing.scenarios_reused|length }} Agent 2 scenario(s) reused · {{ run.incremental_processing.test_cases_reused|length }} Agent 3 case(s) reused</p>
+  </section>
+  {% endif %}
+  <div class="artifact-list">
+    {% if artifact_exists(run, 'run') %}{{ artifact_link(run.run_id, 'run', 'Run JSON') }}{% endif %}
+    {% if artifact_exists(run, 'rtm') %}{{ artifact_link(run.run_id, 'rtm', 'RTM JSON') }}{% endif %}
+    {% if artifact_exists(run, 'rtm_excel') %}{{ artifact_link(run.run_id, 'rtm_excel', 'Download RTM Excel') }}{% endif %}
+    {% if artifact_exists(run, 'agent_workbook') %}{{ artifact_link(run.run_id, 'agent_workbook', 'Download six-agent Excel') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_plan') %}{{ artifact_link(run.run_id, 'agent4_plan', 'View Plan') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_exclusions') %}{{ artifact_link(run.run_id, 'agent4_exclusions', 'View Exclusions') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_plan_zip') %}{{ artifact_link(run.run_id, 'agent4_plan_zip', 'Download Plan ZIP') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_executable_zip') %}{{ artifact_link(run.run_id, 'agent4_executable_zip', 'Download Executable ZIP') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_handoff') %}{{ artifact_link(run.run_id, 'agent4_handoff', 'Agent 5 Handoff') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_decision') %}{{ artifact_link(run.run_id, 'agent4_decision', 'Autonomous Decision') }}{% endif %}
+    {% if artifact_exists(run, 'agent5_execution_report') %}{{ artifact_link(run.run_id, 'agent5_execution_report', 'Agent 5 Live Execution Report' if run.execution.get('live_execution') is sameas true else 'Agent 5 Replay Execution Report') }}{% endif %}
+    {% if artifact_exists(run, 'pytest_html') %}{{ artifact_link(run.run_id, 'pytest_html', artifact_label(run, 'pytest_html')) }}{% endif %}
+    {% if artifact_exists(run, 'junit_xml') %}{{ artifact_link(run.run_id, 'junit_xml', artifact_label(run, 'junit_xml')) }}{% endif %}
+    {% if artifact_exists(run, 'automation_log') %}{{ artifact_link(run.run_id, 'automation_log', artifact_label(run, 'automation_log')) }}{% endif %}
+    {% if artifact_exists(run, 'console_output') %}{{ artifact_link(run.run_id, 'console_output', artifact_label(run, 'console_output')) }}{% endif %}
+    {% if artifact_exists(run, 'execution_summary') %}{{ artifact_link(run.run_id, 'execution_summary', 'Execution Summary') }}{% endif %}
+    {% if artifact_exists(run, 'evidence_manifest') %}{{ artifact_link(run.run_id, 'evidence_manifest', 'Evidence Manifest') }}{% endif %}
+    {% if artifact_exists(run, 'agent6_execution_report') %}{{ artifact_link(run.run_id, 'agent6_execution_report', 'Agent 6 Execution Artifact') }}{% endif %}
+  </div>
+</section>
+<section class="detail-grid" aria-label="Run asset counts">
+  <a class="detail-tile" href="{{ url_for('requirements_view', run_id=run.run_id) }}"><strong>{{ run.requirements|length }}</strong><span>Requirements · Agent 1 →</span></a>
+  <a class="detail-tile" href="{{ url_for('scenarios_view', run_id=run.run_id) }}"><strong>{{ run.scenarios|length }}</strong><span>Scenarios · Agent 2 →</span></a>
+  <a class="detail-tile" href="{{ url_for('test_cases_view', run_id=run.run_id) }}"><strong>{{ run.cases|length }}</strong><span>Test cases · Agent 3 →</span></a>
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">PIPELINE</p><h2>Agent hand-offs</h2></div><div>{{ status_badge(stage_state.workflow_status) }}{% if can_resume_agent4 %}<form method="post" action="{{ url_for('resume_run_agent4', run_id=run.run_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="button button-primary" type="submit">Run / Resume Agent 4</button></form>{% endif %}</div></div>
+  {% set evidence_classifications = run.get('agent_evidence_classification', {}) %}
+  <ol class="pipeline-lane">
+    <li class="stage-ready"><a class="pipeline-card-link" href="{{ url_for('requirements_view', run_id=run.run_id) }}"><span class="stage-number">01</span><strong>Requirements</strong><table class="status-table"><tbody><tr><th>Count</th><td>{{ run.requirements|length }}</td></tr><tr><th>State</th><td>COMPLETED</td></tr><tr><th>Evidence</th><td>{{ evidence_classifications.get('agent1', 'NOT RECORDED') }}</td></tr></tbody></table><span class="card-action">VIEW REQUIREMENTS →</span></a></li>
+    <li class="stage-ready"><a class="pipeline-card-link" href="{{ url_for('scenarios_view', run_id=run.run_id) }}"><span class="stage-number">02</span><strong>Scenarios</strong><table class="status-table"><tbody><tr><th>Count</th><td>{{ run.scenarios|length }}</td></tr><tr><th>State</th><td>COMPLETED</td></tr><tr><th>Evidence</th><td>{{ evidence_classifications.get('agent2', 'NOT RECORDED') }}</td></tr></tbody></table><span class="card-action">VIEW SCENARIOS →</span></a></li>
+    <li class="stage-ready"><a class="pipeline-card-link" href="{{ url_for('test_cases_view', run_id=run.run_id) }}"><span class="stage-number">03</span><strong>Test cases</strong><table class="status-table"><tbody><tr><th>Count</th><td>{{ run.cases|length }}</td></tr><tr><th>State</th><td>COMPLETED</td></tr><tr><th>Evidence</th><td>{{ evidence_classifications.get('agent3', 'NOT RECORDED') }}</td></tr></tbody></table><span class="card-action">VIEW TEST CASES →</span></a></li>
+    <li><a class="pipeline-card-link" href="{{ url_for('automation_view', run_id=run.run_id) }}"><span class="stage-number">04</span><strong>Automation</strong><table class="status-table"><tbody>
+      <tr><th>Cases</th><td>{{ run.cases|length }} total · {{ stage_state.eligible_count }} eligible · {{ stage_state.excluded_count }} excluded</td></tr>
+      <tr><th>Planning</th><td>{{ pipeline_status(stage_state.planning_status, stage_state.excluded_count) }}</td></tr>
+      <tr><th>Locator / build</th><td>{{ pipeline_status(run.automation.get('locator_verification_mode') or run.automation.get('locator_status') or 'NOT_STARTED') }} · {{ run.automation.get('compileall_status') or 'NOT_RUN' }}</td></tr>
+      <tr><th>Autonomous decision</th><td>{{ pipeline_status(run.automation.get('auto_approval_status') or 'NOT_EVALUATED') }}</td></tr>
+      <tr><th>Package</th><td>{{ pipeline_status(stage_state.package_status) }}</td></tr>
+      <tr><th>Evidence</th><td>{{ evidence_classifications.get('agent4', 'NOT RECORDED') }}</td></tr>
+    </tbody></table><span class="card-action">VIEW AUTOMATION →</span></a></li>
+    <li><a class="pipeline-card-link" href="{{ url_for('execution_view', run_id=run.run_id) }}"><span class="stage-number">05</span><strong>Execution</strong><table class="status-table"><tbody>
+      <tr><th>Handoff</th><td>{{ pipeline_status(run.automation.get('agent5_handoff_status') or 'NOT_CREATED') }}</td></tr>
+      <tr><th>Mode</th><td>{{ pipeline_status(run.execution.get('execution_mode') or 'NOT_STARTED') }}</td></tr>
+      <tr><th>Status</th><td>{{ stage_state.execution_status }}</td></tr>
+      <tr><th>Browser</th><td>{{ run.execution.browser|default('Not configured') }}</td></tr>
+      <tr><th>Evidence</th><td>{{ evidence_classifications.get('agent5', 'NOT RECORDED') }}</td></tr>
+    </tbody></table><span class="card-action">VIEW EXECUTION →</span></a></li>
+    <li><a class="pipeline-card-link" href="{{ url_for('run_reports_view', run_id=run.run_id) }}"><span class="stage-number">06</span><strong>Reporting</strong><table class="status-table"><tbody>
+      <tr><th>Agent 6</th><td>{{ run.get('report', {}).get('status', 'NOT_STARTED') }}</td></tr>
+      <tr><th>Evidence</th><td>{{ evidence_classifications.get('agent6', 'NOT RECORDED') }}</td></tr>
+      {% if run.get('report', {}).get('status') == 'PARTIAL' %}
+      <tr><th>Observed limitations</th><td>
+        {% if replay_implemented_executed is not none %}{{ replay_implemented_executed }} of {{ run.cases|length }} cases implemented and replay-executed; {% endif %}
+        {% if stage_state.excluded_count %}{{ stage_state.excluded_count }} {{ 'case' if stage_state.excluded_count == 1 else 'cases' }} excluded by Agent 4.
+        {% if exclusion_reason_summary %}
+        <ul class="compact-list">
+          {% for item in exclusion_reason_summary %}
+          <li>{{ item.case_count }} {{ 'case' if item.case_count == 1 else 'cases' }}: {{ item.reason }} ({{ item.code }}).{% if item.required_action %} Next: {{ item.required_action }}{% endif %}</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <small>Agent 4 did not persist reasons for these exclusions.</small>
+        {% endif %}
+        {% else %}No cases were excluded by Agent 4.{% endif %}
+      </td></tr>
+      {% endif %}
+      <tr><th>RTM</th><td>{{ 'AVAILABLE' if rtm else 'PENDING' }}</td></tr>
+      <tr><th>Workbook</th><td>{{ 'AVAILABLE' if artifact_exists(run, 'agent_workbook') else 'PENDING' }}</td></tr>
+    </tbody></table><span class="card-action">VIEW REPORTS →</span></a></li>
+  </ol>
+</section>
+<section class="panel chat-panel" id="run-chat-title" aria-labelledby="run-chat-heading">
+  <div class="section-heading"><div><p class="eyebrow">ASK ABOUT THIS RUN</p><h2 id="run-chat-heading">TraceQA assistant</h2></div><span class="quiet-label">{{ run.analysis_model or 'Deterministic local' }}</span></div>
+  <p class="field-help">Ask in plain English about any agent’s results, or choose one agent to focus the answer. Replies are grounded in this run and its Jira evidence. Questions and run context are sent to OpenAI {{ openai_model }}.</p>
+  <div class="chat-transcript" id="chat-transcript" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <form class="chat-form" id="run-chat-form" data-endpoint="{{ url_for('run_chat', run_id=run.run_id) }}">
+    <label for="chat-agent">Agent scope</label>
+    <select id="chat-agent" name="agent">
+      <option value="all">All agents</option>
+      <option value="requirements">Agent 1 — Requirements</option>
+      <option value="scenarios">Agent 2 — Scenarios</option>
+      <option value="test_cases">Agent 3 — Test cases</option>
+      <option value="automation">Agent 4 — Automation plan</option>
+      <option value="execution">Agent 5 — Execution</option>
+      <option value="report">Agent 6 — Report</option>
+    </select>
+    <label for="chat-question">Your question</label>
+    <textarea id="chat-question" name="question" rows="2" maxlength="2000" placeholder="For example: Which acceptance criteria are not covered by a test case?" required></textarea>
+    <div class="form-actions"><span class="field-help">Plain-English answers only. The assistant does not execute tests or change Jira.</span><button class="button button-primary" type="submit">Ask <span aria-hidden="true">→</span></button></div>
+    <p class="chat-status field-help" id="chat-status" role="status" aria-live="polite"></p>
+  </form>
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">TRACEABILITY</p><h2>RTM summary</h2></div><a class="button button-small" href="{{ url_for('rtm_view', run_id=run.run_id) }}">Open detailed RTM →</a></div>
+  {% if rtm and rtm.rows %}
+  <div class="detail-grid coverage-metrics" aria-label="Separate RTM coverage metrics">
+    <div class="detail-tile"><strong>{{ rtm.summary.candidate_test_cases|default(stage_state.eligible_count) }}</strong><span>Unique candidate test cases</span></div>
+    <div class="detail-tile"><strong>{{ rtm.summary.requirements_covered_by_candidates|default(0) }}</strong><span>Requirements covered by candidate cases</span></div>
+    {% for metric_key, label in [('mapping_coverage', 'Mapping'), ('automation_candidate_coverage', 'Candidate coverage'), ('execution_coverage', 'Execution'), ('evidence_completeness', 'Evidence')] %}{% set metric = rtm.summary.metrics.get(metric_key, {}) %}<div class="detail-tile"><strong>{% if metric.denominator|default(0) == 0 or metric.status == 'NOT_APPLICABLE' %}N/A{% elif metric.percent is not none %}{{ metric.percent }}%{% else %}N/A{% endif %}</strong><span>{{ label }}</span>{% if metric.denominator|default(0) == 0 or metric.status == 'NOT_APPLICABLE' %}<small>NOT_APPLICABLE</small>{% endif %}</div>{% endfor %}
+  </div>
+  <p class="quiet-label">{{ rtm.rows|length }} requirement rows · detailed requirement and evidence filters are on the RTM page.</p>
+  {% else %}{{ empty_state('No traceability rows', 'Requirements and test assets will be linked in the run RTM.') }}{% endif %}
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">REPORT OUTPUTS</p><h2>Run artifacts</h2></div></div>
+  <div class="artifact-list">
+    {% if artifact_exists(run, 'requirements') %}{{ artifact_link(run.run_id, 'requirements', 'Requirements JSON') }}{% endif %}
+    {% if artifact_exists(run, 'source_snapshot') %}{{ artifact_link(run.run_id, 'source_snapshot', 'Source snapshot and checksums') }}{% endif %}
+    {% if artifact_exists(run, 'requirements_markdown') %}{{ artifact_link(run.run_id, 'requirements_markdown', 'Requirements Markdown') }}{% endif %}
+    {% if artifact_exists(run, 'scenarios') %}{{ artifact_link(run.run_id, 'scenarios', 'Scenarios JSON') }}{% endif %}
+    {% if artifact_exists(run, 'scenarios_markdown') %}{{ artifact_link(run.run_id, 'scenarios_markdown', 'Scenarios Markdown') }}{% endif %}
+    {% if artifact_exists(run, 'test_cases') %}{{ artifact_link(run.run_id, 'test_cases', 'Test cases JSON') }}{% endif %}
+    {% if artifact_exists(run, 'test_cases_markdown') %}{{ artifact_link(run.run_id, 'test_cases_markdown', 'Test cases Markdown') }}{% endif %}
+    {% if artifact_exists(run, 'automation_script') and run.automation.status == 'plan_only' %}{{ artifact_link(run.run_id, 'automation_script', 'Agent 4 replay preview — not applied') }}{% endif %}
+    {% if artifact_exists(run, 'automation_intake') %}{{ artifact_link(run.run_id, 'automation_intake', 'Agent 4 per-case eligibility intake') }}{% endif %}
+    {% if artifact_exists(run, 'executive_summary') %}{{ artifact_link(run.run_id, 'executive_summary', 'Replay summary — not an execution report') }}{% endif %}
+    {% if artifact_exists(run, 'rtm_excel') %}{{ artifact_link(run.run_id, 'rtm_excel', 'RTM Excel workbook') }}{% endif %}
+    {% if artifact_exists(run, 'execution_log') %}
+      {% if run.execution.get('execution_mode') == 'REPLAY_BROWSER_MOCK' and run.execution.get('status') in ['PASSED', 'FAILED'] %}
+        {{ artifact_link(run.run_id, 'execution_log', 'Agent 5 replay execution log') }}
+      {% elif run.execution.get('execution_mode') == 'LIVE_BROWSER' and run.automation.get('agent5_handoff_status') in ['LIVE_EXECUTION_COMPLETED', 'LIVE_EXECUTION_FAILED'] %}
+        {{ artifact_link(run.run_id, 'execution_log', 'Agent 5 live execution log') }}
+      {% else %}
+        {{ artifact_link(run.run_id, 'execution_log', 'Replay execution log — NOT EXECUTED') }}
+      {% endif %}
+    {% endif %}
+    {% if artifact_exists(run, 'agent_workbook') %}{{ artifact_link(run.run_id, 'agent_workbook', 'Six-agent Excel workbook') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_live_plan_zip') %}{{ artifact_link(run.run_id, 'agent4_live_plan_zip', 'Agent 4 live Plan ZIP') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_live_executable_zip') %}{{ artifact_link(run.run_id, 'agent4_live_executable_zip', 'Agent 4 live executable ZIP') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_live_handoff') %}{{ artifact_link(run.run_id, 'agent4_live_handoff', 'Agent 5 live handoff') }}{% endif %}
+    {% if artifact_exists(run, 'agent4_live_decision') %}{{ artifact_link(run.run_id, 'agent4_live_decision', 'Agent 4 live autonomous decision') }}{% endif %}
+    {% if artifact_exists(run, 'locator_registry') %}{{ artifact_link(run.run_id, 'locator_registry', 'Verified live locator registry') }}{% endif %}
+    {% if artifact_exists(run, 'locator_discovery') %}{{ artifact_link(run.run_id, 'locator_discovery', 'Sanitized locator discovery report') }}{% endif %}
+    {% if artifact_exists(run, 'locator_evidence_screenshot') %}{{ artifact_link(run.run_id, 'locator_evidence_screenshot', 'Locator discovery screenshot') }}{% endif %}
+    {% if artifact_exists(run, 'browser_screenshot') %}{{ artifact_link(run.run_id, 'browser_screenshot', 'Live browser screenshot') }}{% endif %}
+    {% if artifact_exists(run, 'live_browser_metadata') %}{{ artifact_link(run.run_id, 'live_browser_metadata', 'Live browser metadata') }}{% endif %}
+    {% if artifact_exists(run, 'migration_report') %}{{ artifact_link(run.run_id, 'migration_report', 'Historical replay migration comparison') }}{% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='chat.js') }}" defer></script>
+{% endblock %}

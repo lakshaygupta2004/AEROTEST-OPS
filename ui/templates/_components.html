@@ -1,0 +1,58 @@
+{% macro status_badge(status) -%}
+  {% set normalized = status|lower|replace(' ', '-') %}
+  <span class="status status-{{ normalized }}" title="{{ status }}">{{ 'Completed with warnings' if status == 'COMPLETED_WITH_WARNINGS' else status }}</span>
+{%- endmacro %}
+
+{% macro pipeline_status(status, excluded_count=None) -%}
+  {% set labels = {
+    'VERIFIED_REPLAY_FIXTURE': 'Replay locators verified',
+    'AUTO_APPROVED_REPLAY_PACKAGE': 'Auto-approved for replay',
+    'REPLAY_BUILD_VALIDATED_NOT_LIVE_VERIFIED': 'Replay package validated',
+    'REPLAY_EXECUTION_COMPLETED': 'Replay completed',
+    'REPLAY_BROWSER_MOCK': 'Replay browser',
+    'COMPLETED_WITH_WARNINGS': 'Completed with warnings'
+  } %}
+  <span class="agent-status-value" title="{{ status }}">{% if status == 'PLAN_READY_WITH_EXCLUSIONS' and excluded_count is not none %}Plan ready, {{ excluded_count }} excluded{% else %}{{ labels.get(status, status) }}{% endif %}</span>
+{%- endmacro %}
+
+{% macro empty_state(title, message, action_url=None, action_label=None) -%}
+  <section class="empty-state">
+    <span class="empty-mark" aria-hidden="true">—</span>
+    <h2>{{ title }}</h2>
+    <p>{{ message }}</p>
+    {% if action_url and action_label %}<a class="button button-primary" href="{{ action_url }}">{{ action_label }}</a>{% endif %}
+  </section>
+{%- endmacro %}
+
+{% macro artifact_link(run_id, key, label) -%}
+  <a class="artifact-link" href="{{ url_for('download_artifact', run_id=run_id, artifact_key=key) }}">
+    <span aria-hidden="true">↓</span> {{ label }}
+  </a>
+{%- endmacro %}
+
+{% macro run_context(run) -%}
+  {% set execution = run.get('execution') or {} %}
+  {% set report = run.get('report') or {} %}
+  {% set evidence_classification = report.get('evidence_classification') %}
+  <p class="run-meta"><span>Run <strong class="mono">{{ run.run_id }}</strong></span>
+    <span>Story <strong>{{ run.story_id }}</strong></span>
+    <span>Mode <strong>{{ run.mode|upper }}{% if run.mode|lower == 'replay' %} / OFFLINE{% endif %}</strong></span>
+    <span>Evidence classification <strong>{{ evidence_classification or ('LIVE' if execution.get('live_execution') is sameas true else 'REPLAY' if 'REPLAY' in execution.get('execution_mode', '')|upper else 'NOT YET RECORDED') }}</strong></span>
+  </p>
+  {% if run.get('live_negative_selection') %}<p class="field-help">Source negative example: <strong>{{ run.live_negative_selection.source_dataset }}</strong>. {% if run.story_id == 'KEY-5' %}This run verifies earlier-return rejection; same-day behavior is a separate discovery observation.{% endif %}</p>{% endif %}
+{%- endmacro %}
+
+{% macro story_tabs(run, active) -%}
+  <nav class="story-tabs" aria-label="Run sections" tabindex="0">
+    <a href="{{ url_for('requirements_view', run_id=run.run_id) }}" {% if active == 'requirements' %}aria-current="page"{% endif %}>Requirements</a>
+    <a href="{{ url_for('scenarios_view', run_id=run.run_id) }}" {% if active == 'scenarios' %}aria-current="page"{% endif %}>Scenarios</a>
+    <a href="{{ url_for('test_cases_view', run_id=run.run_id) }}" {% if active == 'test_cases' %}aria-current="page"{% endif %}>Test cases</a>
+    <a href="{{ url_for('automation_view', run_id=run.run_id) }}" {% if active == 'automation_view' %}aria-current="page"{% endif %}>Automation</a>
+    <a href="{{ url_for('execution_view', run_id=run.run_id) }}" {% if active == 'execution_view' %}aria-current="page"{% endif %}>Execution</a>
+    <a href="{{ url_for('run_reports_view', run_id=run.run_id) }}" {% if active == 'run_reports_view' %}aria-current="page"{% endif %}>Reports</a>
+    <a href="{{ url_for('rtm_view', run_id=run.run_id) }}" {% if active == 'rtm_view' %}aria-current="page"{% endif %}>RTM</a>
+    <a href="{{ url_for('evidence_view', run_id=run.run_id) }}" {% if active == 'evidence_view' %}aria-current="page"{% endif %}>Evidence</a>
+    <a href="{{ url_for('run_defects_view', run_id=run.run_id) }}" {% if active == 'run_defects_view' %}aria-current="page"{% endif %}>Defects</a>
+    <a href="{{ url_for('run_detail', run_id=run.run_id) }}#run-chat-title" {% if active == 'assistant' %}aria-current="page"{% endif %}>TraceQA assistant</a>
+  </nav>
+{%- endmacro %}

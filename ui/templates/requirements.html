@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% from '_components.html' import status_badge, artifact_link, empty_state, story_tabs %}
+{% block content %}
+<p class="breadcrumb"><a href="{{ url_for('index') }}">Stories</a> / {{ run.story_id }}</p>
+{{ story_tabs(run, 'requirements') }}
+<section class="hero-row"><div><p class="eyebrow">AGENT 01 · SOURCE ANALYSIS</p><h1>Requirement Analysis — {{ run.story_id }}</h1><p class="lede"><strong>Summary:</strong> {{ run.requirement_summary }}</p></div>{{ artifact_link(run.run_id, 'requirements', 'Download JSON') }}</section>
+{% if run.source_issue and run.source_issue.description %}
+<section class="panel story-source"><h2>User story and source description</h2><p>{{ run.source_issue.description }}</p></section>
+{% endif %}
+{% if run.requirement_clarifications %}
+<div class="notice notice-amber" role="note"><strong>Source-stated gaps</strong><ul>{% for item in run.requirement_clarifications %}<li>{{ item }}</li>{% endfor %}</ul></div>
+{% endif %}
+{% set requirement_types = [('FR', 'Functional requirements'), ('NFR', 'Non-functional requirements'), ('AC', 'Acceptance criteria'), ('BR', 'Business rules'), ('DEP', 'Dependencies')] %}
+{% for req_type, heading in requirement_types %}
+  {% set items = run.requirements|selectattr('requirement_type', 'equalto', req_type)|list %}
+  <section class="panel analysis-section">
+    <div class="section-heading"><div><p class="eyebrow">AGENT 1 OUTPUT</p><h2>{{ heading }}</h2></div><span class="quiet-label">{{ items|length }} item(s)</span></div>
+    {% if items %}
+    <div class="requirement-list">
+      {% for item in items %}
+      <article class="requirement-item">
+        <div class="run-stamp-row"><span class="issue-stamp">{{ item.id }}</span>{{ status_badge(item.status) }}<span class="mode-label">{{ item.source }}</span></div>
+        <p>{{ item.description }}</p>
+        {% if item.clarification %}<p class="table-detail">Clarification: {{ item.clarification }}</p>{% endif %}
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}<p class="muted">Not specified in the supplied Jira issue.</p>{% endif %}
+  </section>
+{% endfor %}
+{% set technical_types = [('TEST_EVIDENCE_REQUIREMENT', 'Test evidence requirements'), ('AUTOMATION_REQUIREMENT', 'Automation requirements'), ('REPORTING_REQUIREMENT', 'Reporting requirements')] %}
+{% for technical_type, heading in technical_types %}
+  {% set items = run.technical_requirements|selectattr('classification', 'equalto', technical_type)|list %}
+  <section class="panel analysis-section">
+    <div class="section-heading"><div><p class="eyebrow">TECHNICAL DUTIES · NOT PRODUCT ACCEPTANCE</p><h2>{{ heading }}</h2></div><span class="quiet-label">{{ items|length }} item(s)</span></div>
+    {% if items %}<div class="requirement-list">{% for item in items %}<article class="requirement-item"><span class="mode-label">{{ item.source }}</span><p>{{ item.text }}</p></article>{% endfor %}</div>
+    {% else %}<p class="muted">Not specified in the supplied Jira issue.</p>{% endif %}
+  </section>
+{% endfor %}
+<section class="panel analysis-section">
+  <div class="section-heading"><div><p class="eyebrow">AGENT-IDENTIFIED QUESTIONS</p><h2>Ambiguities</h2></div><span class="quiet-label">{{ run.ambiguities|length }} item(s)</span></div>
+  {% if run.ambiguities %}<div class="requirement-list">{% for item in run.ambiguities %}<article class="requirement-item"><span class="mode-label">{{ item.source }} · {{ item.id }}</span><p>{{ item.text }}</p></article>{% endfor %}</div>
+  {% else %}<p class="muted">No analysis-derived ambiguities were identified.</p>{% endif %}
+</section>
+<section class="panel analysis-section">
+  <div class="section-heading"><div><p class="eyebrow">PROVENANCE</p><h2>Source metadata</h2></div><span class="quiet-label">{{ run.source_metadata|length }} item(s)</span></div>
+  {% if run.source_metadata %}<ul>{% for item in run.source_metadata %}<li><span class="mono">{{ item.text }}</span> <span class="muted">({{ item.classification }})</span></li>{% endfor %}</ul>
+  {% else %}<p class="muted">No workbook-style source metadata was supplied.</p>{% endif %}
+</section>
+<section class="panel analysis-section">
+  <div class="section-heading"><div><p class="eyebrow">PROJECT POLICY</p><h2>Approved automation and test-data policy</h2></div></div>
+  <ul>{% for item in run.project_test_policy %}<li>{{ item }}</li>{% endfor %}</ul>
+</section>
+{% endblock %}

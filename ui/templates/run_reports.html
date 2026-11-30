@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% from '_components.html' import status_badge, artifact_link, story_tabs, run_context %}
+{% block content %}
+{{ story_tabs(run, 'run_reports_view') }}
+<section class="hero-row"><div><p class="eyebrow">AGENT 6 · REPORTING</p><h1>Run report</h1>{{ run_context(run) }}<p class="lede">Consolidated status, coverage, outcomes, and available report artifacts.</p></div>{{ status_badge(run.get('report', {}).get('status', 'NOT_STARTED')) }}</section>
+{% include '_public_prebooking.html' %}
+{% include '_mysql_evidence.html' %}
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">AGENT HAND-OFF SUMMARY</p><h2>Agents 1–6</h2></div></div>
+  <dl class="data-grid">{% for label, status in data.agent_statuses %}<div class="data-row"><dt>{{ label }}</dt><dd>{{ status }}</dd></div>{% endfor %}</dl>
+  <h3>Agent 4 package and handoff</h3>
+  <dl class="data-grid">{% for label, status in data.automation_fields.items() %}<div class="data-row"><dt>{{ label }}</dt><dd>{{ status }}</dd></div>{% endfor %}</dl>
+</section>
+<section class="panel" aria-labelledby="orchestration-graph-title">
+  <div class="section-heading"><div><p class="eyebrow">AGENT 6 · ORCHESTRATION</p><h2 id="orchestration-graph-title">Agent hand-off graph</h2></div></div>
+  <p class="field-help">Arrows show the pipeline dependency. Status and evidence labels come from this run's stored artifacts; a failed stage does not imply downstream execution.</p>
+  <ol class="orchestration-graph">
+    {% for node in data.orchestration_graph.nodes %}
+    <li class="orchestration-node">
+      <div class="orchestration-node-heading"><span class="orchestration-order">{{ node.order }}</span><strong>{{ node.label }}</strong></div>
+      <p class="orchestration-status">{{ node.status }}</p>
+      <p class="evidence-classification">{{ node.evidence_classification }}</p>
+      <p>{{ node.detail }}</p>
+      {% if node.outputs %}<p class="orchestration-outputs"><strong>Available outputs:</strong> {{ node.outputs|join(', ') }}</p>{% endif %}
+      {% if not loop.last %}<div class="orchestration-edge" aria-hidden="true">↓<span class="sr-only">handoff to next stage</span></div>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% if run.get('report', {}).get('status') == 'PARTIAL' or data.exclusions %}
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">REPORT STATUS</p><h2>Why this report is partial</h2></div></div>
+  <p>Agent 6 records a partial result. Agent 4 exclusions, if any, are listed separately from execution and live-verification gaps.</p>
+  <ul>
+    <li>{{ data.implemented_tests }} implemented tests; {{ data.result_counts.PASS }} passed, {{ data.result_counts.FAIL }} failed.</li>
+    <li>
+      {% if data.exclusions %}{{ data.exclusions|length }} {{ 'case' if data.exclusions|length == 1 else 'cases' }} excluded from Agent 4.
+      <ul>{% for item in data.exclusions %}<li>{{ item.test_case_id }}: {% for reason in item.get('reasons', []) %}{{ reason.code }} — {{ reason.reason }}{% if reason.required_action %} Next: {{ reason.required_action }}{% endif %}{% if not loop.last %}; {% endif %}{% else %}Agent 4 did not persist an exclusion reason.{% endfor %}</li>{% endfor %}</ul>
+      {% else %}No cases were excluded from Agent 4.{% endif %}
+    </li>
+    {% if not data.live_execution %}<li>No live execution was recorded; replay results do not establish live verification.</li>{% endif %}
+  </ul>
+</section>
+{% endif %}
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">RUN METRICS</p><h2>Coverage and outcomes</h2></div></div>
+  <dl class="data-grid">
+    <div class="data-row"><dt>Requirements</dt><dd>{{ data.requirements_count }}</dd></div>
+    {% for kind, count in data.scenario_kinds.items() %}<div class="data-row"><dt>Scenarios · {{ kind }}</dt><dd>{{ count }}</dd></div>{% endfor %}
+    {% for state, count in data.case_statuses.items() %}<div class="data-row"><dt>Test cases · {{ state }}</dt><dd>{{ count }}</dd></div>{% endfor %}
+    <div class="data-row"><dt>Unique candidate test cases</dt><dd>{{ data.candidate_cases }} / {{ data.total_cases }}</dd></div>
+    {% set candidate_metric = data.metrics.get('automation_candidate_coverage') %}
+    <div class="data-row"><dt>Requirements covered by candidate cases</dt><dd>{% if candidate_metric and candidate_metric.denominator %}{{ candidate_metric.numerator }} / {{ candidate_metric.denominator }}{% else %}N/A{% endif %}</dd></div>
+    <div class="data-row"><dt>Implemented tests</dt><dd>{{ data.implemented_tests }}</dd></div>
+    <div class="data-row"><dt>Executed tests</dt><dd>{{ data.executed_tests }}</dd></div>
+    {% for state, count in data.result_counts.items() %}<div class="data-row"><dt>{{ state|title }} tests</dt><dd>{{ count }}</dd></div>{% endfor %}
+    <div class="data-row"><dt>Evidence artifacts</dt><dd>{{ data.evidence_count }}</dd></div>
+    {% set evidence_metric = data.metrics.get('evidence_completeness') %}
+    <div class="data-row"><dt>Executed cases with required evidence</dt><dd>{% if evidence_metric and evidence_metric.denominator %}{{ evidence_metric.numerator }} / {{ evidence_metric.denominator }}{% else %}N/A · NOT_APPLICABLE{% endif %}</dd></div>
+    <div class="data-row"><dt>Defect count</dt><dd>{{ data.defect_count }}</dd></div>
+    {% for key, metric in data.metrics.items() if key not in ['automation_candidate_coverage', 'evidence_completeness'] %}<div class="data-row"><dt>{{ key|replace('_', ' ')|title }}</dt><dd>{{ metric.value }}{% if metric.denominator %} · {{ metric.numerator }} / {{ metric.denominator }}{% else %} · NOT_APPLICABLE{% endif %}</dd></div>{% endfor %}
+  </dl>
+  <p class="field-help">Candidate cases are counted once out of all test cases. Requirement coverage counts distinct requirements out of all requirements, so one case can cover several requirements. Evidence artifacts are files or artifact references; evidence completeness counts executed cases.</p>
+</section>
+<section class="panel">
+  <div class="section-heading"><div><p class="eyebrow">AGENT 6 · PRIORITY DISTRIBUTION</p><h2>Case priority and testing types</h2></div></div>
+  <dl class="data-grid">
+    {% for priority in ['P1', 'P2', 'P3', 'UNASSIGNED'] %}
+    <div class="data-row"><dt>{{ priority }} cases</dt><dd>{{ data.priority_counts[priority] }}</dd></div>
+    {% endfor %}
+  </dl>
+  {% if data.priority_cases %}
+  <div class="table-wrap"><table class="priority-preview-table">
+    <thead><tr><th>Test case</th><th>Priority</th><th>Priority reason</th><th>Priority source</th><th>Primary testing type</th><th>Secondary testing types</th><th>Agent 4 intake</th></tr></thead>
+    <tbody>{% for item in data.priority_cases %}
+      <tr>
+        <td class="mono">{{ item.id }}</td>
+        <td>{{ item.priority }}</td>
+        <td>{{ item.priority_reason }}</td>
+        <td>{{ item.priority_source }}</td>
+        <td>{{ item.primary_testing_type }}</td>
+        <td>{{ item.secondary_testing_types }}</td>
+        <td>{{ item.agent4_status }}</td>
+      </tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="quiet-label">No Agent 3 cases are available to summarize.</p>{% endif %}
+  <p class="field-help">The report reflects stored case metadata. Missing priority metadata is shown as unassigned or not recorded, never guessed.</p>
+</section>
+<section class="panel"><div class="section-heading"><div><p class="eyebrow">DOWNLOADS</p><h2>Available report artifacts</h2></div></div>
+  {% if data.extent_report_metadata and data.extent_report_metadata.validated %}
+  <p class="field-help">Extent report verified · {{ data.extent_report_metadata.validated_result_count }} validated result(s) · SHA-256 <code>{{ data.extent_report_metadata.sha256 }}</code></p>
+  {% endif %}
+  <div class="artifact-list">
+    {% for key, label in data.available_reports %}
+      {% if key == 'extent_report' %}<a class="button" href="{{ url_for('view_artifact', run_id=run.run_id, artifact_key=key) }}">View {{ label }}</a>{% endif %}
+      {% if key == 'pytest_html' %}<a class="button" href="{{ url_for('view_artifact', run_id=run.run_id, artifact_key=key) }}">View {{ label }}</a>{% endif %}
+      {{ artifact_link(run.run_id, key, label) }}
+    {% endfor %}
+  </div>
+  {% if not data.available_reports %}<p class="quiet-label">No report downloads are available yet.</p>{% endif %}
+</section>
+{% endblock %}

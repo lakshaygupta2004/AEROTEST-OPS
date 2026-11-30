@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% from '_components.html' import status_badge %}
+{% block content %}
+<section class="hero-row"><div><p class="eyebrow">WORKSPACE · ALL RUNS</p><h1>{{ title }}</h1><p class="lede">Browse run-specific {{ title|lower }} status and open the relevant stage page.</p></div></section>
+<section class="panel">
+  {% if runs %}<div class="global-run-list">{% for run in runs %}
+  {% set automation = run.get('automation', {}) %}{% set execution = run.get('execution', {}) %}
+  {% set report = run.get('report', {}) %}
+  {% set run_evidence_classification = report.get('evidence_classification') or ('REPLAY' if 'REPLAY' in execution.get('execution_mode', '')|upper else 'LIVE' if execution.get('live_execution') is sameas true else 'NOT YET RECORDED') %}
+  {% set is_live_run = run.get('mode', '')|lower == 'live' or execution.get('live_execution') is sameas true or 'LIVE' in execution.get('execution_mode', '')|upper %}
+  {% set run_summary = (report.get('summary') or 'Live execution scope not recorded') if is_live_run else ('Report summary: ' ~ report.get('summary') if report.get('summary') else run.get('requirement_summary', '')) %}
+  {% set target = {'pipeline':'run_detail','automation':'automation_view','execution':'execution_view','evidence':'evidence_view','traceability':'rtm_view','defects':'run_defects_view'}[page_key] %}
+  {% set field = {'pipeline':run.get('status','UNKNOWN'),'automation':automation.get('planning_status','NOT_STARTED'),'execution':execution.get('status','NOT_STARTED'),'evidence':('AVAILABLE' if run.get('artifacts',{}).get('evidence_manifest') else 'NOT_STARTED'),'traceability':('AVAILABLE' if run.get('artifacts',{}).get('rtm') else 'NOT_STARTED'),'defects':(run.get('defect_count', execution.get('defects',[])|length)|string ~ ' recorded')}[page_key] %}
+  <a class="global-run-item" href="{{ url_for(target, run_id=run.run_id) }}"><strong class="mono">{{ run.run_id }} · {{ run.story_id }}</strong><span>{% if is_live_run and report.get('summary') %}Recorded scope: {% endif %}{{ run_summary|default('')|truncate(160) }}</span><span>{{ run_evidence_classification }} · {{ run.created_at }}{% if page_key == 'defects' %} · {{ run.get('pending_defect_count', 0) }} pending review{% endif %}</span>{{ status_badge(field) }}</a>
+  {% endfor %}</div>{% else %}<div class="empty-state"><h2>No runs yet</h2><p>Create a run to populate this workspace.</p><a class="button button-primary" href="{{ url_for('new_run') }}">New Run</a></div>{% endif %}
+</section>
+{% endblock %}

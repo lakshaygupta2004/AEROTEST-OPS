@@ -1,0 +1,237 @@
+{% extends 'base.html' %}
+{% from '_components.html' import empty_state, story_tabs %}
+{% block page_styles %}<link rel="stylesheet" href="{{ url_for('static', filename='defects.css') }}">{% endblock %}
+{% block content %}
+<div class="defects-page">
+{{ story_tabs(run, 'run_defects_view') }}
+<section class="hero-row">
+  <div>
+    <p class="eyebrow">DEFECT MANAGEMENT · {{ run.story_id }}</p>
+    <h1>Run defects</h1>
+    <p class="lede">Review the evidence, record a decision, and track Jira synchronization and safe replay checks.</p>
+    <p class="defect-run-id mono">{{ run.run_id }}</p>
+  </div>
+  <a class="button" href="{{ url_for('run_reports_view', run_id=run.run_id) }}">Reports &amp; workbook</a>
+</section>
+{% set approved = defects|selectattr('approval_status', 'equalto', 'approved')|list %}
+{% set reviewed = defects|rejectattr('approval_status', 'equalto', 'pending')|list %}
+<section class="defect-metrics" aria-label="Defect summary">
+  <div class="defect-metric"><span>Total defects</span><strong>{{ defects|length }}</strong><small>This run only</small></div>
+  <div class="defect-metric defect-metric-review"><span>Awaiting review</span><strong>{{ pending_defects|length }}</strong><a href="#pending-review">Review queue</a></div>
+  <div class="defect-metric"><span>Approved</span><strong>{{ approved|length }}</strong><small>Human accepted, not necessarily fixed</small></div>
+  <div class="defect-metric"><span>Jira needs retry</span><strong>{{ defects|selectattr('jira_sync_status', 'equalto', 'FAILED_RETRYABLE')|list|length }}</strong><a href="#defect-history">View synchronization details</a></div>
+</section>
+<nav class="defect-jump-links" aria-label="Defect page sections"><a href="#pending-review">Pending review</a><a href="#defect-history">Lifecycle &amp; history</a><a href="#submit-defect">Submit an observation</a></nav>
+{% if jira_status_sync_enabled %}
+<div class="notice" role="status"><p>Jira status synchronization is not implemented for this project; status transitions will not be sent. Recommendations are manual only.</p></div>
+{% else %}
+<div class="notice" role="status"><p>Jira status synchronization is disabled. Agent 6 provides recommendations only; any Jira transition must be performed manually.</p></div>
+{% endif %}
+{% if error %}<div class="notice notice-error" role="alert" aria-live="assertive"><p>{{ error }}</p></div>{% endif %}
+{% if run.report.get('defect_artifact_refresh_status') == 'FAILED' %}
+<div class="notice notice-error" role="alert"><p>Workbook/report refresh failed: {{ run.report.get('defect_artifact_refresh_error') }}</p></div>
+{% endif %}
+<section class="panel" id="submit-defect">
+  <details class="defect-disclosure" {% if draft_values %}open{% endif %}>
+  <summary>Submit a defect for human review</summary>
+  <p class="field-help">Record an observation without approving it or contacting Jira.</p>
+  <form method="post" action="{{ url_for('create_defect_draft', run_id=run.run_id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="defect-summary">Summary</label>
+    <input id="defect-summary" name="summary" value="{{ draft_values.get('summary', '') }}" required maxlength="200">
+    <label for="defect-description">Description and observed behavior</label>
+    <textarea id="defect-description" name="description" rows="4">{{ draft_values.get('description', '') }}</textarea>
+    <label for="defect-stage">Agent or stage</label>
+    <input id="defect-stage" name="stage" value="{{ draft_values.get('stage', 'Human observation') }}" required>
+    <label for="defect-category">Defect type</label>
+    <select id="defect-category" name="category">
+      {% for category in defect_categories %}<option {% if draft_values.get('category', 'Unclassified') == category %}selected{% endif %}>{{ category }}</option>{% endfor %}
+    </select>
+    <label for="defect-severity">Severity</label>
+    <select id="defect-severity" name="severity">
+      {% for severity in defect_severities %}<option {% if draft_values.get('severity', 'Unclassified') == severity %}selected{% endif %}>{{ severity }}</option>{% endfor %}
+    </select>
+    <label for="defect-priority">Priority</label>
+    <input id="defect-priority" name="priority" value="{{ draft_values.get('priority', '') }}" maxlength="30">
+    <label for="defect-test-case">Test Case ID</label>
+    <input id="defect-test-case" name="test_case_id" value="{{ draft_values.get('test_case_id', '') }}">
+    <label for="defect-evidence">Evidence paths (one per line; run-local only)</label>
+    <textarea id="defect-evidence" name="evidence" rows="2">{{ draft_values.get('evidence', '') }}</textarea>
+    <label for="draft-reviewer">Submitted by</label>
+    <input id="draft-reviewer" name="reviewer" value="{{ draft_values.get('reviewer', '') }}" autocomplete="name">
+    <button class="button button-primary" type="submit">Submit for review</button>
+  </form>
+  </details>
+</section>
+<section id="pending-review" class="defect-section" aria-labelledby="pending-heading">
+  <div class="section-heading"><div><p class="eyebrow">HUMAN GATE</p><h2 id="pending-heading">Pending review</h2></div><strong>{{ pending_defects|length }} pending</strong></div>
+  {% if pending_defects %}
+  {% for defect in pending_defects %}
+    {% set edit = edit_values.get(defect.defect_id, {}) %}
+    {% set review = review_values.get(defect.defect_id, {}) %}
+    <article class="defect-card" aria-labelledby="pending-title-{{ defect.defect_id }}">
+      <header class="defect-card-header">
+        <div><p class="eyebrow mono">{{ defect.defect_id }}</p><h3 id="pending-title-{{ defect.defect_id }}">{{ defect.summary }}</h3></div>
+        <span class="defect-badge defect-badge-review">PENDING_REVIEW</span>
+      </header>
+      <div class="defect-card-body">
+        <p class="defect-tags"><span class="defect-badge">{{ defect.category }}</span><span class="defect-badge">Severity: {{ defect.severity }}</span><span class="defect-badge">Evidence: {{ defect.evidence_classification or 'NOT_RECORDED' }}</span></p>
+        <p class="field-help">{{ defect.stage or defect.source }}{% if defect.priority %} · Priority: {{ defect.priority }}{% endif %}</p>
+        <div class="defect-description">{{ defect.description or 'No description recorded.' }}</div>
+        {% if defect.test_case_id %}<p>Test case: <code>{{ defect.test_case_id }}</code></p>{% endif %}
+        {% if defect.evidence %}<details><summary>Evidence references</summary><ul>{% for path in defect.evidence %}<li><code>{{ path }}</code></li>{% endfor %}</ul></details>{% endif %}
+        <p class="field-help">Version {{ defect.version }} · fingerprint <code>{{ defect.fingerprint[:12] }}</code></p>
+      </div>
+      <div class="defect-card-actions">
+      <details class="defect-disclosure" {% if edit %}open{% endif %}><summary>Edit details</summary>
+        <form method="post" action="{{ url_for('edit_defect_draft', run_id=run.run_id, defect_id=defect.defect_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="version" value="{{ defect.version }}">
+          <label for="edit-summary-{{ defect.defect_id }}">Summary</label>
+          <input id="edit-summary-{{ defect.defect_id }}" name="summary" value="{{ edit.get('summary', defect.summary) }}" required maxlength="200">
+          <label for="edit-description-{{ defect.defect_id }}">Description</label>
+          <textarea id="edit-description-{{ defect.defect_id }}" name="description" rows="3">{{ edit.get('description', defect.description) }}</textarea>
+          <label for="edit-category-{{ defect.defect_id }}">Defect type</label>
+          <select id="edit-category-{{ defect.defect_id }}" name="category">{% for category in defect_categories %}<option {% if edit.get('category', defect.category) == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select>
+          <label for="edit-severity-{{ defect.defect_id }}">Severity</label>
+          <select id="edit-severity-{{ defect.defect_id }}" name="severity">{% for severity in defect_severities %}<option {% if edit.get('severity', defect.severity) == severity %}selected{% endif %}>{{ severity }}</option>{% endfor %}</select>
+          <label for="edit-priority-{{ defect.defect_id }}">Priority</label>
+          <input id="edit-priority-{{ defect.defect_id }}" name="priority" value="{{ edit.get('priority', defect.priority or '') }}">
+          <label for="edit-test-case-{{ defect.defect_id }}">Test Case ID</label>
+          <input id="edit-test-case-{{ defect.defect_id }}" name="test_case_id" value="{{ edit.get('test_case_id', defect.test_case_id or '') }}">
+          <label for="edit-reviewer-{{ defect.defect_id }}">Edited by</label>
+          <input id="edit-reviewer-{{ defect.defect_id }}" name="reviewer" value="{{ edit.get('reviewer', '') }}" required>
+          <button class="button" type="submit">Save edits</button>
+        </form>
+      </details>
+      <div class="defect-review-options">
+        {% for action, label in [('accept', 'Accept'), ('reject', 'Reject'), ('ignore', 'Ignore')] %}
+        <details class="defect-disclosure" {% if review %}open{% endif %}><summary>{{ label }} defect</summary>
+        <p class="field-help">{% if action == 'accept' %}Approve this observation. Jira creation is optional and requires the separate checkbox below.{% elif action == 'reject' %}Mark this observation as rejected. No Jira issue will be created.{% else %}Keep the observation in history without approving it. No Jira issue will be created.{% endif %}</p>
+        <form method="post" action="{{ url_for('approve_defect_draft' if action == 'accept' else 'reject_defect_draft' if action == 'reject' else 'ignore_defect_draft', run_id=run.run_id, defect_id=defect.defect_id) }}" class="defect-decision-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="version" value="{{ defect.version }}">
+          <label for="{{ action }}-reviewer-{{ defect.defect_id }}">Reviewer</label>
+          <input id="{{ action }}-reviewer-{{ defect.defect_id }}" name="reviewer" value="{{ review.get('reviewer', '') }}" required>
+          <label for="{{ action }}-note-{{ defect.defect_id }}">Review note</label>
+          <input id="{{ action }}-note-{{ defect.defect_id }}" name="note" value="{{ review.get('note', '') }}">
+          <label><input type="checkbox" name="confirm_action" value="yes" {% if review.get('confirm_action') == 'yes' %}checked{% endif %} required> Confirm {{ label|lower }}</label>
+          {% if action == 'accept' %}<label><input type="checkbox" name="sync_jira" value="yes"> Create/link Jira issue after acceptance</label>{% endif %}
+          <button type="submit" {% if action == 'accept' %}class="button button-primary"{% endif %}>{{ label }}</button>
+        </form>
+        </details>
+        {% endfor %}
+      </div>
+      </div>
+      {% if defect.review_history %}<details class="defect-disclosure"><summary>Audit history · {{ defect.review_history|length }} event(s)</summary><ol class="defect-timeline">{% for event in defect.review_history %}<li><strong>{{ event.action }}</strong> · {{ event.reviewer or 'System' }} · {{ event.timestamp }}{% if event.note %}<p>{{ event.note }}</p>{% endif %}{% if event.before %}<pre>{{ event.before|tojson(indent=2) }} → {{ event.after|tojson(indent=2) }}</pre>{% endif %}</li>{% endfor %}</ol></details>{% endif %}
+    </article>
+    {% endfor %}
+  {% else %}{{ empty_state('No defects awaiting human review', 'Captured failures and submitted observations appear here until a human reviews them. Reviewed defects remain below.') }}{% endif %}
+</section>
+<section id="defect-history" class="defect-section" aria-labelledby="history-heading">
+  <div class="section-heading"><div><p class="eyebrow">AFTER REVIEW</p><h2 id="history-heading">Defect history and reruns</h2></div><strong>{{ reviewed|length }} reviewed</strong></div>
+  {% if reviewed %}
+    {% for defect in reviewed %}
+    {% set edit = edit_values.get(defect.defect_id, {}) %}
+    {% set evidence_values = action_values.get(defect.defect_id, {}) %}
+    <article class="defect-card" aria-labelledby="history-title-{{ defect.defect_id }}">
+      <header class="defect-card-header"><div><p class="eyebrow mono">{{ defect.defect_id }}</p><h3 id="history-title-{{ defect.defect_id }}">{{ defect.summary }}</h3></div><span class="defect-badge">{{ defect.status }}</span></header>
+      <div class="defect-card-body">
+        <p class="defect-tags"><span class="defect-badge">{{ defect.category }}</span><span class="defect-badge">Severity: {{ defect.severity }}</span><span class="defect-badge">Evidence: {{ defect.evidence_classification or 'NOT_RECORDED' }}</span></p>
+        <p class="field-help">{{ defect.stage or defect.source }}{% if defect.priority %} · Priority: {{ defect.priority }}{% endif %}{% if defect.test_case_id %} · Test case: {{ defect.test_case_id }}{% endif %} · Version {{ defect.version }}</p>
+        <div class="defect-description">{{ defect.description or 'No description recorded.' }}</div>
+        {% if defect.evidence %}<details class="defect-disclosure"><summary>Evidence references</summary><ul>{% for path in defect.evidence %}<li><code>{{ path }}</code></li>{% endfor %}</ul></details>{% endif %}
+      </div>
+      <div class="defect-status-grid">
+      <section><h4>Human decision</h4><strong>{{ defect.approval_status|upper }}</strong><p>{{ defect.reviewer or 'Not reviewed' }}</p>{% if defect.approved_at %}<p class="field-help">{{ defect.approved_at }}</p>{% endif %}<p class="field-help">{{ defect.jira_action_recommendation or 'No automatic Jira transition is configured.' }}</p></section>
+      <section><h4>Jira synchronization</h4><p><span class="defect-badge {% if defect.jira_sync_status == 'FAILED_RETRYABLE' %}defect-badge-error{% elif defect.jira_sync_status == 'SYNCED' %}defect-badge-success{% endif %}">{{ defect.jira_sync_status or 'NOT_REQUESTED' }}</span></p>
+        {% if defect.jira_issue_key %}{% if run.source_issue and run.source_issue.url %}<a class="button defect-jira-link" href="{{ run.source_issue.url.rsplit('/', 1)[0] }}/{{ defect.jira_issue_key }}" rel="noopener noreferrer" target="_blank">Open {{ defect.jira_issue_key }} <span class="sr-only">in Jira (new tab)</span><span aria-hidden="true">↗</span></a>{% else %}<strong>Jira: {{ defect.jira_issue_key }}</strong>{% endif %}{% else %}<p>No Jira issue linked.</p>{% endif %}
+        {% if defect.jira_sync_error %}<p class="defect-inline-error" role="alert">{{ defect.jira_sync_error }}</p><p class="field-help">Your review is saved. Retry Jira separately below.</p>{% endif %}
+        {% if defect.jira_status_snapshot %}<p><strong>Jira observed status: {{ defect.jira_status_snapshot.status }}</strong></p><p>Resolution: {{ defect.jira_status_snapshot.resolution or 'Unresolved' }}</p><p class="field-help">Observed {{ defect.jira_status_snapshot.observed_at }} by {{ defect.jira_status_snapshot.observed_by }}. This snapshot does not determine the internal retest outcome.</p>{% else %}<p class="field-help">Jira workflow status not read yet. SYNCED above describes content synchronization only.</p>{% endif %}
+        {% if defect.jira_status_read_state == 'FAILED' %}<p class="defect-inline-error" role="alert">Jira status read failed; any displayed status is last known, not current. {{ defect.jira_status_read_error }}</p>{% endif %}
+      </section>
+      <section><h4>Rerun outcome</h4><strong>{{ defect.rerun_outcome or 'Not rerun' }}</strong><p class="field-help">Replay checks do not prove a live fix. Verified LIVE links apply only to the reviewed case.</p>{% for rerun in defect.rerun_history or [] %}<p>{% if rerun.run_available is sameas false %}{{ rerun.run_id }} (run record unavailable){% else %}<a href="{{ url_for('run_detail', run_id=rerun.run_id) }}">{{ rerun.run_id }}</a>{% endif %} · {{ rerun.mode }} · {{ rerun.result }} · {{ rerun.timestamp }}{% if rerun.error %}<br>Failure: {{ rerun.error }}{% endif %}</p>{% if rerun.manifest_sha256 %}<details class="defect-disclosure"><summary>Verified live evidence</summary><p>Case: {{ rerun.test_case_id }}</p><p>Reviewed by {{ rerun.reviewer }}</p><p>{{ rerun.note }}</p><p>{{ rerun.scope }}</p><p><code>{{ rerun.manifest_path }}</code></p><p>SHA-256: <code>{{ rerun.manifest_sha256 }}</code></p></details>{% endif %}{% endfor %}</section>
+      </div>
+      <details class="defect-disclosure"><summary>Audit history · {{ defect.review_history|length if defect.review_history else 0 }} event(s)</summary><ol class="defect-timeline">{% for event in defect.review_history or [] %}<li><strong>{{ event.action }}</strong> · {{ event.reviewer or 'System' }} · {{ event.timestamp }}{% if event.note %}<p>{{ event.note }}</p>{% endif %}{% if event.before %}<details><summary>Changed fields</summary><pre>{{ event.before|tojson(indent=2) }} → {{ event.after|tojson(indent=2) }}</pre></details>{% endif %}</li>{% endfor %}</ol></details>
+      <div class="defect-card-actions">
+        {% if defect.approval_status == 'approved' %}
+        <details class="defect-disclosure" {% if edit %}open{% endif %}><summary>Edit accepted defect</summary>
+          <p class="field-help">Changes are audited. Saving also synchronizes an already-linked Jira issue when Jira writes are enabled.</p>
+          <form method="post" action="{{ url_for('edit_defect_draft', run_id=run.run_id, defect_id=defect.defect_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="version" value="{{ defect.version }}">
+            <label for="accepted-edit-summary-{{ defect.defect_id }}">Summary</label>
+            <input id="accepted-edit-summary-{{ defect.defect_id }}" name="summary" value="{{ edit.get('summary', defect.summary) }}" required maxlength="200">
+            <label for="accepted-edit-description-{{ defect.defect_id }}">Description</label>
+            <textarea id="accepted-edit-description-{{ defect.defect_id }}" name="description" rows="3">{{ edit.get('description', defect.description) }}</textarea>
+            <label for="accepted-edit-category-{{ defect.defect_id }}">Defect type</label>
+            <select id="accepted-edit-category-{{ defect.defect_id }}" name="category">{% for category in defect_categories %}<option {% if edit.get('category', defect.category) == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select>
+            <label for="accepted-edit-severity-{{ defect.defect_id }}">Severity</label>
+            <select id="accepted-edit-severity-{{ defect.defect_id }}" name="severity">{% for severity in defect_severities %}<option {% if edit.get('severity', defect.severity) == severity %}selected{% endif %}>{{ severity }}</option>{% endfor %}</select>
+            <label for="accepted-edit-priority-{{ defect.defect_id }}">Priority</label>
+            <input id="accepted-edit-priority-{{ defect.defect_id }}" name="priority" value="{{ edit.get('priority', defect.priority or '') }}" maxlength="30">
+            <label for="accepted-edit-case-{{ defect.defect_id }}">Test Case ID</label>
+            <input id="accepted-edit-case-{{ defect.defect_id }}" name="test_case_id" value="{{ edit.get('test_case_id', defect.test_case_id or '') }}">
+            <label for="accepted-edit-reviewer-{{ defect.defect_id }}">Edited by</label>
+            <input id="accepted-edit-reviewer-{{ defect.defect_id }}" name="reviewer" value="{{ edit.get('reviewer', '') }}" required>
+            <button type="submit">Save accepted edits</button>
+          </form>
+        </details>
+        <details class="defect-disclosure" {% if evidence_values.get('action') == 'live' %}open{% endif %}><summary>Link verified LIVE retest</summary>
+          <p class="field-help">Link an already completed, separately authorized public-only live run for this story. This action starts no browser and makes no Jira writes. Only the selected case is evaluated; the original failure classification is preserved.</p>
+          <form method="post" action="{{ url_for('link_defect_live_retest', run_id=run.run_id, defect_id=defect.defect_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="version" value="{{ defect.version }}">
+            <label for="live-run-{{ defect.defect_id }}">Completed LIVE run ID</label><input id="live-run-{{ defect.defect_id }}" name="target_run_id" required value="{{ evidence_values.get('target_run_id', '') }}" placeholder="RUN-YYYYMMDD-HHMMSS">
+            <label for="live-case-{{ defect.defect_id }}">Executed test case ID</label><input id="live-case-{{ defect.defect_id }}" name="test_case_id" required value="{{ evidence_values.get('test_case_id', defect.test_case_id or '') }}">
+            <label for="live-reviewer-{{ defect.defect_id }}">Live evidence reviewed by</label><input id="live-reviewer-{{ defect.defect_id }}" name="reviewer" required value="{{ evidence_values.get('reviewer', '') }}">
+            <label for="live-note-{{ defect.defect_id }}">How this case verifies the defect</label><textarea id="live-note-{{ defect.defect_id }}" name="note" required rows="3">{{ evidence_values.get('note', '') }}</textarea>
+            <label><input type="checkbox" name="confirm_evidence" value="yes" required> Confirm this live run was separately authorized and the selected case covers this defect</label>
+            <button type="submit">Verify and link LIVE evidence</button>
+          </form>
+        </details>
+        {% if defect.jira_issue_key %}
+        <details class="defect-disclosure" {% if evidence_values.get('action') == 'jira_status' or defect.jira_status_read_state == 'FAILED' %}open{% endif %}><summary>Read Jira workflow status</summary>
+          <p class="field-help">Read the linked issue only. Jira Done does not mark this defect fixed, and no issue or transition is written.</p>
+          <form method="post" action="{{ url_for('read_defect_jira_status', run_id=run.run_id, defect_id=defect.defect_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="version" value="{{ defect.version }}">
+            <label for="status-reviewer-{{ defect.defect_id }}">Status requested by</label><input id="status-reviewer-{{ defect.defect_id }}" name="reviewer" required value="{{ evidence_values.get('reviewer', '') }}">
+            <label><input type="checkbox" name="confirm_evidence" value="yes" required> Confirm read-only Jira status refresh</label>
+            <button type="submit">Read Jira status</button>
+          </form>
+        </details>
+        {% endif %}
+        <details class="defect-disclosure"><summary>Run safe replay checks</summary>
+        <form method="post" action="{{ url_for('rerun_accepted_defect', run_id=run.run_id, defect_id=defect.defect_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label><input type="checkbox" name="confirm_rerun" value="yes" required> Run safe replay checks only</label>
+          <button type="submit">Rerun workflow</button>
+        </form>
+        </details>
+        <details class="defect-disclosure" {% if defect.jira_sync_status == 'FAILED_RETRYABLE' %}open{% endif %}><summary>Jira actions</summary>
+        {% if defect.jira_issue_key %}
+        <form method="post" action="{{ url_for('sync_defect_jira', run_id=run.run_id, defect_id=defect.defect_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="jira-sync-{{ defect.defect_id }}">Requested by</label>
+          <input id="jira-sync-{{ defect.defect_id }}" name="reviewer" required>
+          <label><input type="checkbox" name="confirm_sync" value="yes" required> Confirm Jira update</label>
+          <button type="submit">Retry Jira sync</button>
+        </form>
+        {% elif defect.jira_sync_status in ['FAILED_RETRYABLE', 'NOT_REQUESTED'] %}
+        <form method="post" action="{{ url_for('sync_defect_jira', run_id=run.run_id, defect_id=defect.defect_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label for="jira-create-{{ defect.defect_id }}">Requested by</label>
+          <input id="jira-create-{{ defect.defect_id }}" name="reviewer" required>
+          <label><input type="checkbox" name="confirm_sync" value="yes" required> Confirm Jira issue creation</label>
+          <button type="submit">Retry Jira creation</button>
+        </form>
+        {% endif %}
+        </details>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  {% else %}{{ empty_state('No reviewed defects yet', 'Accepted, rejected, and ignored observations remain here with their full audit history.') }}{% endif %}
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from '_components.html' import artifact_link, status_badge, empty_state %}
+{% block content %}
+<section class="hero-row"><div><p class="eyebrow">ARTIFACT LIBRARY</p><h1>Reports & exports</h1><p class="lede">Open or download only artifacts that exist and pass their registered integrity checks.</p></div></section>
+{% if runs %}
+<div class="run-card-grid">
+{% for run in runs %}
+  <article class="run-card">
+    <div class="run-card-head"><span class="mono">{{ run.run_id }}</span>{{ status_badge(run.status) }}</div>
+    <h2>{{ run.story_id }}</h2><p class="muted">{{ run.created_at }} · {{ run.get('report', {}).get('evidence_classification') or run.mode|upper }}</p>
+    <div class="artifact-list">
+      {% for key, label in artifact_labels.items() %}
+        {% if run.artifacts and run.artifacts.get(key) and artifact_available(run, key) %}
+          {% if key == 'extent_report' %}
+            <a class="button" href="{{ url_for('view_artifact', run_id=run.run_id, artifact_key=key) }}">View {{ artifact_label(run, key) }}</a>
+          {% elif key == 'pytest_html' %}
+            <a class="button" href="{{ url_for('view_artifact', run_id=run.run_id, artifact_key=key) }}">View {{ artifact_label(run, key) }}</a>
+          {% endif %}
+          {{ artifact_link(run.run_id, key, artifact_label(run, key)) }}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </article>
+{% endfor %}
+</div>
+{% else %}{{ empty_state('No report artifacts yet', 'Create an analysis run to generate its reports and exports.', url_for('new_run'), 'Create a run') }}{% endif %}
+{% endblock %}

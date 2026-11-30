@@ -1,0 +1,9 @@
+application.url=https://www.air.irctc.co.in/
+browser=chrome
+implicit.wait.seconds=2
+explicit.wait.seconds=25
+screenshot.path=screenshots
+database.admin.url=jdbc:mysql://localhost:3306/?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+database.url=jdbc:mysql://localhost:3306/irctc_flight?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Kolkata
+database.user=root
+database.password=

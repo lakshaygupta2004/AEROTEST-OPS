@@ -1,0 +1,57 @@
+.defects-page { overflow-wrap: anywhere; }
+.defects-page .hero-row { align-items: center; }
+.defect-run-id { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+.defect-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.defect-metric { display: flex; flex-direction: column; gap: 6px; padding: 18px; border: 1px solid var(--line); border-top: 3px solid var(--navy-800); border-radius: 8px; background: var(--surface); }
+.defect-metric > span { font-size: 13px; font-weight: 700; }
+.defect-metric > strong { font: 700 30px/1.2 var(--mono); }
+.defect-metric > small, .defect-metric > a { font-size: 12px; }
+.defect-metric-review { border-top-color: #8b590a; }
+.defect-jump-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 18px 0; }
+.defect-jump-links a { padding: 8px 0; font-weight: 700; }
+.defect-section, #submit-defect { scroll-margin-top: 110px; margin-bottom: 28px; }
+.defect-section > .section-heading { margin-bottom: 14px; }
+.defect-card { min-width: 0; margin-bottom: 18px; padding: 22px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); box-shadow: 0 3px 10px #1d292508; }
+.defect-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.defect-card-header h3 { margin-bottom: 12px; font-size: 20px; line-height: 1.4; }
+.defect-card-header > div { min-width: 0; }
+.defect-badge { display: inline-block; max-width: 100%; padding: 4px 9px; border: 1px solid #c9cec8; border-radius: 5px; background: #edf0eb; color: #334c3e; font: 700 11px/1.5 var(--mono); }
+.defect-badge-review { border-color: #d2b77b; background: #fff3d8; color: #704608; }
+.defect-badge-error { border-color: #d59b92; background: #fff0ec; color: #8a3025; }
+.defect-badge-success { border-color: #a6c5a9; background: #eaf4e8; color: #28512b; }
+.defect-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.defect-description { padding: 14px 16px; margin: 12px 0 16px; border-left: 3px solid var(--navy-800); border-radius: 0 5px 5px 0; background: var(--paper); white-space: pre-wrap; }
+.defect-status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.defect-status-grid > section { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 6px; }
+.defect-status-grid h4 { margin: 0 0 12px; font-size: 13px; }
+.defect-status-grid p { margin: 8px 0 0; }
+.defect-jira-link { margin-top: 10px; border-color: var(--navy-800); }
+.defect-inline-error { padding: 10px; border-left: 3px solid #8a3025; color: #8a3025; background: #fff0ec; }
+.defects-page .defect-disclosure { margin: 10px 0; border: 1px solid var(--line); border-radius: 6px; padding: 0 14px; background: var(--surface); }
+.defects-page .defect-disclosure > summary { padding: 13px 0; min-height: 46px; cursor: pointer; font-weight: 700; }
+.defects-page .defect-disclosure[open] { padding-bottom: 14px; }
+.defects-page .defect-disclosure[open] > summary { margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.defect-review-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.defects-page form { min-width: 0; }
+.defects-page form > label { display: block; margin: 12px 0 5px; font-weight: 600; }
+.defects-page input:not([type=hidden]):not([type=checkbox]), .defects-page textarea, .defects-page select { display: block; width: 100%; max-width: 100%; min-width: 0; min-height: 42px; padding: 9px; border: 1px solid #989f95; border-radius: 4px; color: var(--text); background: #fff; font: inherit; }
+.defects-page textarea { resize: vertical; }
+.defects-page input[type=checkbox] { width: 18px; height: 18px; margin-right: 7px; vertical-align: middle; }
+.defects-page button[type=submit] { min-height: 44px; margin-top: 14px; padding: 9px 14px; border: 1px solid var(--navy-800); border-radius: 4px; font: inherit; font-weight: 700; cursor: pointer; }
+.defects-page select:focus-visible { outline: 3px solid var(--navy-800); outline-offset: 3px; }
+.defect-timeline { padding-left: 22px; }
+.defect-timeline > li { padding: 0 0 16px 8px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.defects-page pre { max-width: 100%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; }
+@media (max-width: 1100px) {
+  .defect-metrics, .defect-status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .defect-review-options { grid-template-columns: 1fr; gap: 0; }
+}
+@media (max-width: 600px) {
+  .defects-page .hero-row, .defect-card-header { flex-direction: column; align-items: flex-start; }
+  .defect-metrics { gap: 8px; }
+  .defect-metric { padding: 12px; }
+  .defect-card { padding: 14px; }
+  .defect-status-grid { grid-template-columns: 1fr; }
+  .defects-page .section-heading { flex-wrap: wrap; gap: 8px; }
+  .defect-section, #submit-defect { scroll-margin-top: 160px; }
+}

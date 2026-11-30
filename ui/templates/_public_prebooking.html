@@ -1,0 +1,23 @@
+{% set journey = (run.get('execution') or {}).get('public_prebooking') %}
+{% if journey %}
+<section class="panel" aria-labelledby="public-prebooking-heading">
+  <div class="section-heading"><h2 id="public-prebooking-heading">Authorized public pre-booking evidence</h2><strong>{{ journey.status|default('NOT_RECORDED', true) }}</strong></div>
+  <p>Reviewer: {{ journey.reviewer or 'Not recorded' }} · {{ journey.evidence_classification or 'NOT_RECORDED' }}</p>
+  <p>{{ journey.scope.get('coverage_scope', 'Source-scoped public itinerary, fares and login-popup inspection.') if journey.scope is mapping else journey.scope or 'Inspection scope not recorded; inspect the original validation report.' }}</p>
+  {% if journey.scope is mapping %}<p>Trip: {{ journey.scope.trip_type }} · Route: {{ journey.scope.origin_code }} → {{ journey.scope.destination_code }} · Departure: {{ journey.scope.departure_date }} · Return: {{ journey.scope.return_date or 'Not applicable' }} · Class: {{ journey.scope.travel_class }} · Strategy: {{ journey.scope.fare_strategy }}</p>
+  <p>Dataset: {{ journey.scope.source_dataset or 'Not recorded' }}{% if journey.scope.source_example %} · Example: {{ journey.scope.source_example }}{% endif %} · Strategy source: {{ journey.scope.fare_strategy_source or 'Not recorded' }} · Cabin fallback: {{ journey.scope.fallback_classes|join(', ') if journey.scope.fallback_classes else 'None approved' }}</p>{% endif %}
+  <p class="field-help">Supplementary checks within the mapped live test; these are not additional independently executed cases and do not imply full-story coverage.</p>
+  {% if journey.error %}<div class="notice notice-error" role="alert">{{ journey.error }}</div>{% endif %}
+  <div class="table-wrap"><table>
+    <thead><tr><th scope="col">Check</th><th scope="col">Outcome</th><th scope="col">Observed details</th></tr></thead>
+    <tbody>{% for name, check in (journey.checks or {}).items() %}<tr><th scope="row">{{ name|replace('_', ' ') }}</th><td>{{ check.status }}</td><td>{{ check|tojson }}</td></tr>{% else %}<tr><td colspan="3">No supplementary pre-booking checks completed.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p>Credentials entered: {{ journey.get('credentials_entered', 'Not recorded') }} · Authentication submitted: {{ journey.get('authentication_submitted', 'Not recorded') }} · Booking submitted: {{ journey.get('booking_submitted', 'Not recorded') }} · Payment submitted: {{ journey.get('payment_submitted', 'Not recorded') }}</p>
+  <ul>
+  {% for key, label in [('live_search_form_screenshot','Search form'), ('live_search_screenshot','Search outcome'), ('live_results_details_screenshot','Flight details'), ('live_itinerary_selection_screenshot','Round-trip itinerary selection'), ('live_onward_fares_screenshot','Onward fare options'), ('live_airline_filter_screenshot','Airline filter'), ('live_price_filter_screenshot','Price filter'), ('live_fares_screenshot','Fare options'), ('live_fare_retention_screenshot','Fare retention after popup close'), ('live_login_popup_screenshot','Login popup — blank credentials'), ('live_results_restored_screenshot','Results after closing popup'), ('live_prebooking_failure_screenshot','Failed check')] %}
+    {% if artifact_exists(run, key) %}<li><a href="{{ url_for('view_artifact', run_id=run.run_id, artifact_key=key) }}" target="_blank" rel="noopener noreferrer">View {{ label }} screenshot <span class="sr-only">(new tab)</span></a> · <a href="{{ url_for('download_artifact', run_id=run.run_id, artifact_key=key) }}">Download {{ label }}</a></li>{% endif %}
+  {% endfor %}
+  {% if artifact_exists(run, 'public_prebooking_report') %}<li><a href="{{ url_for('download_artifact', run_id=run.run_id, artifact_key='public_prebooking_report') }}">Download authorized pre-booking checks (JSON)</a></li>{% endif %}
+  </ul>
+</section>
+{% endif %}
