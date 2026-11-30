@@ -1,0 +1,1059 @@
+{
+  "started_at": "2026-11-30T11:40:32.860591+00:00",
+  "frontend": "https://aerotest-ops.vercel.app",
+  "backend": "https://aerotest-ops-backend.onrender.com",
+  "scope": "Serial hosted synthetic replay and access-boundary verification",
+  "live_integrations_executed": false,
+  "checks": [
+    {
+      "name": "frontend_content_and_backend_link",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "frontend_has_no_unresolved_build_tokens",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "poster_svg_dimensions",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "frontend_css",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "repository_is_public_and_links_live_site",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "readme_lists_both_deployments_and_poster",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "health_is_explicit_hosted_replay",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "owner_configured",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_page:/",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "private_no_store:/",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_page:/runs",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "private_no_store:/runs",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_page:/reports",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "private_no_store:/reports",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_page:/demo",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "private_no_store:/demo",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_page:/owner/login",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "private_no_store:/owner/login",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "rejected_demo_input:missing_csrf",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "rejected_demo_input:invalid_csrf",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "rejected_demo_input:source_override",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "rejected_demo_input:ai_override",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "rejected_demo_input:query_override",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "rejected_demo_input:json_override",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "demo_create_or_reuse",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_run_page:",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_run_page:/requirements",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_run_page:/scenarios",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_run_page:/test-cases",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_run_page:/automation",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_run_page:/execution",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_run_page:/reports",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_run_page:/rtm",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_run_page:/evidence",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unavailable_or_private_route:/runs/new",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unavailable_or_private_route:/api/jira/projects",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unavailable_or_private_route:/api/model-status",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unavailable_or_private_route:/api/runs/agent3-sources",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unavailable_or_private_route:/run/RUN-20261130-113828",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unavailable_or_private_route:/api/runs/RUN-20261130-113828/status",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unavailable_or_private_route:/run/invalid/requirements",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unavailable_or_private_route:/run/RUN-20000101-000000/artifact/unknown",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unavailable_or_private_route:/run/RUN-20000101-000000/artifact/%2E%2E%5C.env",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unavailable_or_private_route:/.env",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "guest_mutation_denied:/runs/new",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "guest_mutation_denied:/run/RUN-20000101-000000/automation/prebooking",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "guest_mutation_denied:/run/RUN-20000101-000000/evidence/mysql",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "guest_mutation_denied:/api/runs/RUN-20000101-000000/chat",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "unsupported_method_denied",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "public_run_is_synthetic",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "execution_is_replay_not_live",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "nonempty_design_artifacts",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "scenario_requirement_references",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "case_scenario_references",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "case_steps_have_observations",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "download_catalog_nonempty",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "download:agent4_decision",
+      "passed": true,
+      "detail": {
+        "bytes": 1138,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:agent4_exclusions",
+      "passed": true,
+      "detail": {
+        "bytes": 1733,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:agent4_executable_zip",
+      "passed": true,
+      "detail": {
+        "bytes": 13153,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:agent4_handoff",
+      "passed": true,
+      "detail": {
+        "bytes": 1012,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:agent4_plan",
+      "passed": true,
+      "detail": {
+        "bytes": 336,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:agent4_plan_zip",
+      "passed": true,
+      "detail": {
+        "bytes": 914,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:agent5_execution_report",
+      "passed": true,
+      "detail": {
+        "bytes": 1251,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:agent6_execution_report",
+      "passed": true,
+      "detail": {
+        "bytes": 1251,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:agent6_rtm",
+      "passed": true,
+      "detail": {
+        "bytes": 5221,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:agent_workbook",
+      "passed": true,
+      "detail": {
+        "bytes": 34232,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:automation_intake",
+      "passed": true,
+      "detail": {
+        "bytes": 3277,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:automation_log",
+      "passed": true,
+      "detail": {
+        "bytes": 171,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:automation_script",
+      "passed": null,
+      "status": "BLOCKED",
+      "detail": {
+        "http_status": 403,
+        "source": "Zscaler network policy",
+        "action": "Not bypassed; not counted as a passed download"
+      }
+    },
+    {
+      "name": "download:change_impact",
+      "passed": true,
+      "detail": {
+        "bytes": 1058,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:console_output",
+      "passed": true,
+      "detail": {
+        "bytes": 204,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:evidence_manifest",
+      "passed": true,
+      "detail": {
+        "bytes": 849,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:execution_log",
+      "passed": true,
+      "detail": {
+        "bytes": 85,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:execution_summary",
+      "passed": true,
+      "detail": {
+        "bytes": 485,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:executive_summary",
+      "passed": true,
+      "detail": {
+        "bytes": 1166,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:extent_report",
+      "passed": true,
+      "detail": {
+        "bytes": 22772,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:junit_xml",
+      "passed": true,
+      "detail": {
+        "bytes": 387,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:pytest_html",
+      "passed": true,
+      "detail": {
+        "bytes": 32079,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:report_pack",
+      "passed": true,
+      "detail": {
+        "bytes": 77248,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:requirements",
+      "passed": true,
+      "detail": {
+        "bytes": 1376,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:requirements_markdown",
+      "passed": true,
+      "detail": {
+        "bytes": 436,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:rtm",
+      "passed": true,
+      "detail": {
+        "bytes": 5221,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:rtm_excel",
+      "passed": true,
+      "detail": {
+        "bytes": 7205,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:run",
+      "passed": true,
+      "detail": {
+        "bytes": 62125,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:scenarios",
+      "passed": true,
+      "detail": {
+        "bytes": 3437,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:scenarios_markdown",
+      "passed": true,
+      "detail": {
+        "bytes": 836,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:source_snapshot",
+      "passed": true,
+      "detail": {
+        "bytes": 2989,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:test_cases",
+      "passed": true,
+      "detail": {
+        "bytes": 24506,
+        "status": 200
+      }
+    },
+    {
+      "name": "download:test_cases_markdown",
+      "passed": true,
+      "detail": {
+        "bytes": 2878,
+        "status": 200
+      }
+    },
+    {
+      "name": "workbook_readable:agent_workbook",
+      "passed": true,
+      "detail": [
+        "Index",
+        "Test Requirements",
+        "TEST SCENARIO",
+        "TEST CASES",
+        "DEFECT REPORT",
+        "RTM",
+        "Agent 1 Output",
+        "Agent 2 Output",
+        "Agent 3 Output",
+        "Agent 4 Automation",
+        "Agent 5 Execution",
+        "Agent 6 Report",
+        "Defect Lifecycle",
+        "Orchestration Graph",
+        "Evidence Manifest",
+        "Agent 6 Extent",
+        "Run Audit"
+      ]
+    },
+    {
+      "name": "six_agent_workbook_sheets",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "workbook_readable:rtm_excel",
+      "passed": true,
+      "detail": [
+        "Summary",
+        "Requirement RTM"
+      ]
+    },
+    {
+      "name": "rtm_references_existing_ids",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "junit_real_passing_cases",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "junit_node_mapping",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "manifest_replay_label",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "zip_integrity:agent4_executable_zip",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "zip_safe_paths:agent4_executable_zip",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "zip_excludes_local_credentials:agent4_executable_zip",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "zip_integrity:agent4_plan_zip",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "zip_safe_paths:agent4_plan_zip",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "zip_excludes_local_credentials:agent4_plan_zip",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "zip_integrity:report_pack",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "zip_safe_paths:report_pack",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "zip_excludes_local_credentials:report_pack",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_manifest_covers_members",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:reports/AEROTEST_OPS_Extent_Report.html",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/stories/DEMO-1/requirements.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/stories/DEMO-1/scenarios.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/stories/DEMO-1/test-cases.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent4/automation-plan.md",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent4/python-working-copy/manifests/exclusions.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent4/agent5-handoff.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent4/autonomous-decision.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent4/AEROTEST_OPS_RUN-20000101-000000_AGENT4_PYTHON_PLAN.zip",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent4/AEROTEST_OPS_RUN-20000101-000000_PYTHON_SELENIUM_EXECUTABLE.zip",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent6/execution-report.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent5/reports/pytest.html",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent5/reports/junit.xml",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent5/reports/automation.log",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent5/reports/console-output.txt",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent5/reports/execution-summary.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/agent5/reports/evidence-manifest.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/reports/rtm.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/reports/rtm.xlsx",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/reports/executive-summary.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "pack_member_sha:run/reports/agent-workflow.xlsx",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "execution_manifest_sha:agent5/reports/automation.log",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "execution_manifest_sha:agent5/reports/console-output.txt",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "execution_manifest_sha:agent5/reports/execution-summary.json",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "execution_manifest_sha:agent5/reports/junit.xml",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "execution_manifest_sha:agent5/reports/pytest.html",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "execution_manifest_sha:reports/AEROTEST_OPS_Extent_Report.html",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "repeat_submission_reuses_fixed_run",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reuse_preserves_artifact:run",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reuse_preserves_artifact:junit_xml",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reuse_preserves_artifact:evidence_manifest",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "reuse_preserves_artifact:agent_workbook",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "wrong_owner_password_rejected",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "owner_login_succeeds",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "owner_cookie_secure",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "owner_design_ui_accessible",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "owner_integration_gate_remains_closed",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "owner_cannot_mutate_public_evidence",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "owner_logout",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "owner_access_revoked_after_logout",
+      "passed": true,
+      "detail": null
+    }
+  ],
+  "downloads": {
+    "agent4_decision": {
+      "size_bytes": 1138,
+      "sha256": "ab02e14cd06fa8acb4740371a8992b00dd4f282844f30c27d9e8d19154090511"
+    },
+    "agent4_exclusions": {
+      "size_bytes": 1733,
+      "sha256": "1cb9a1a2f2773a5405283fa30e8dbeafa63f2e6d31f8f31b941c02d830b37050"
+    },
+    "agent4_executable_zip": {
+      "size_bytes": 13153,
+      "sha256": "6990a8efc5b9ee682bebe3e63f4dccfe82d6b826e365c283ff6502b3c772a7bb"
+    },
+    "agent4_handoff": {
+      "size_bytes": 1012,
+      "sha256": "bca9118336ce8779148a7612ee5dd4ff1138311474bae1d54928daba9476bf2a"
+    },
+    "agent4_plan": {
+      "size_bytes": 336,
+      "sha256": "6a42c237b290de3ee85f059d2a5a7b42d21935f5831f901ee4a98acc989300f0"
+    },
+    "agent4_plan_zip": {
+      "size_bytes": 914,
+      "sha256": "0f98f0ba131a62f8ad8b4777903f326e7141be6b4c79f327d37ea2df90b02a42"
+    },
+    "agent5_execution_report": {
+      "size_bytes": 1251,
+      "sha256": "326cac6737c6cd1b347707ac67d72779008ebe405bd2bfb394b674fe51f00a2b"
+    },
+    "agent6_execution_report": {
+      "size_bytes": 1251,
+      "sha256": "326cac6737c6cd1b347707ac67d72779008ebe405bd2bfb394b674fe51f00a2b"
+    },
+    "agent6_rtm": {
+      "size_bytes": 5221,
+      "sha256": "f71c7a02c6307e65a22fa5a2f7595833a9982d3b74a7bd38f7e8dfe741378bf7"
+    },
+    "agent_workbook": {
+      "size_bytes": 34232,
+      "sha256": "2d53186691b29340c6142298246d3a8f91a71779376c99768ee3d60a50456f6f"
+    },
+    "automation_intake": {
+      "size_bytes": 3277,
+      "sha256": "462c694b9763db33a10ab6e65d40ee630693a75ffc8a49c8c49771f9325c6e7e"
+    },
+    "automation_log": {
+      "size_bytes": 171,
+      "sha256": "529fa5882838e4dffcd90de20a5cda871d9ab236f80fce0a81c436ced6519215"
+    },
+    "change_impact": {
+      "size_bytes": 1058,
+      "sha256": "dbb06c8448181218aaddf39ba860703ca2c47d7007d18805ce569245a16c6353"
+    },
+    "console_output": {
+      "size_bytes": 204,
+      "sha256": "144f5b44370755109bd19647b25c17fc4a6c69318ed4ea57b3e0c0250d715011"
+    },
+    "evidence_manifest": {
+      "size_bytes": 849,
+      "sha256": "7a7e8cf5702fe7bfc24b0a80f5417adb93b1fd077f79ef5c421ea2c965c98238"
+    },
+    "execution_log": {
+      "size_bytes": 85,
+      "sha256": "2b2afa6f62f548d6d235529f2a62c316dd7fc406e4cdcd0b43b2804316b36bb6"
+    },
+    "execution_summary": {
+      "size_bytes": 485,
+      "sha256": "105d18b716d75e6d11f7034cc64479f6259e24e782555b0f96123d89af6d7324"
+    },
+    "executive_summary": {
+      "size_bytes": 1166,
+      "sha256": "2bd57bf1986736e6afc4b3c5c55c81a4b14ce379e04bab52661bafb4a71c5c26"
+    },
+    "extent_report": {
+      "size_bytes": 22772,
+      "sha256": "0a343b027e209bf1508cd776c2a48b1e51310b73d57c651f789f0b95a7f15755"
+    },
+    "junit_xml": {
+      "size_bytes": 387,
+      "sha256": "3bbb7772bd36c6443576caa02f49767187b5d98262eb9e22dd8afbe9add40016"
+    },
+    "pytest_html": {
+      "size_bytes": 32079,
+      "sha256": "ce09b88f40b8aa4fb1cf2052552c3b825255331ea110fcaa453914b41f0d95d8"
+    },
+    "report_pack": {
+      "size_bytes": 77248,
+      "sha256": "d97f3d75811e0ae9738d3be9effda2a2d77bcc9f2e792d018f1408ca38678dc8"
+    },
+    "requirements": {
+      "size_bytes": 1376,
+      "sha256": "6f8585097fbc834e347c27353f7305a1d60296ac2b4d2ec0d56123f7d5b1aeb9"
+    },
+    "requirements_markdown": {
+      "size_bytes": 436,
+      "sha256": "f8628b72184c36c7f517a13186ad1af029d953e9b5bd21850596d698cb0a7bd0"
+    },
+    "rtm": {
+      "size_bytes": 5221,
+      "sha256": "f71c7a02c6307e65a22fa5a2f7595833a9982d3b74a7bd38f7e8dfe741378bf7"
+    },
+    "rtm_excel": {
+      "size_bytes": 7205,
+      "sha256": "c368e79c9e1fd19da98eb3695aa5bb170f7587927eaf3c855d2c31f9948a8a03"
+    },
+    "run": {
+      "size_bytes": 62125,
+      "sha256": "8ec3bfc2a1c55bc38f5f3c5c9a5f6af2f407e03b47a9fb0242ae37061b7827f7"
+    },
+    "scenarios": {
+      "size_bytes": 3437,
+      "sha256": "0c1dfbb202fb61f0d77afb73aff75130d85fd51a116f1304feda0d43e2a4bec1"
+    },
+    "scenarios_markdown": {
+      "size_bytes": 836,
+      "sha256": "69618bc6a67653babe8f9c5bd03138ebdce76dcdfa928ea2b83209372ab43c24"
+    },
+    "source_snapshot": {
+      "size_bytes": 2989,
+      "sha256": "47bbb9d4c5fd21d89093535a29b12d6323fef3fa256ca2d9f436efdd83d2cf2a"
+    },
+    "test_cases": {
+      "size_bytes": 24506,
+      "sha256": "0708c5d157d341b01d01794cd395af3f66a090eea017b7555dbf66120f562acd"
+    },
+    "test_cases_markdown": {
+      "size_bytes": 2878,
+      "sha256": "c87c1e8a948fa734a9167683a95c48fc8a7940268754c890ba7e3bb64b13d850"
+    }
+  },
+  "poster_sha256": "eae51e392e9504a91c788ea58a85b9a78b3789a9a2d9c06f3362a2fe9c624374",
+  "run_id": "RUN-20000101-000000",
+  "execution_mode": "REPLAY_BROWSER_MOCK",
+  "replay_pytest_cases": 1,
+  "status": "PASS_WITH_BLOCKED_CHECKS",
+  "completed_at": "2026-11-30T11:40:46.934021+00:00",
+  "summary": {
+    "checks": 146,
+    "failures": 0,
+    "blocked": 1,
+    "downloads": 32
+  },
+  "source_commit_tested": "15c274c86b047e28c0330c573e5c3b1eca3fd1b7",
+  "local_regression": {
+    "full_run": {
+      "tests": 1103,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 1
+    },
+    "passed_in_full_run": 1101,
+    "isolated_timeout_retry": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "audit_tool_unit_tests_passed": 4,
+    "note": "The full run was not clean: one offline nested-pytest timeout. Its isolated rerun passed; original failure retained locally."
+  },
+  "browser_checks": {
+    "frontend_widths": [
+      1440,
+      768,
+      390,
+      320
+    ],
+    "backend_pages": [
+      "requirements",
+      "test-cases",
+      "reports"
+    ],
+    "backend_widths": [
+      1440,
+      768,
+      390
+    ],
+    "page_viewport_combinations": 13,
+    "document_overflow_detected": false,
+    "main_and_h1_per_page": 1,
+    "backend_duplicate_ids": 0,
+    "frontend_missing_image_alt": 0,
+    "frontend_unnamed_links": 0,
+    "skip_link_fragment": "#main",
+    "next_tab_after_skip": "Open replay demo inside main",
+    "poster_dimensions": [
+      1200,
+      630
+    ],
+    "formal_wcag_certification": false
+  },
+  "limits": [
+    "Live Jira/OpenAI/IRCTC/database operations were not executed; hosted integrations remain disabled.",
+    "KEY-7 fare-selection retention remains unverified.",
+    "Free services may sleep and discard local data.",
+    "One automation_script download was blocked by the local Zscaler network policy; no bypass was attempted.",
+    "No load, uptime, durable-storage or production certification is claimed."
+  ]
+}

@@ -1,29 +1,156 @@
+<div align="center">
+
 # AEROTEST OPS
 
-## Live demo
+### From requirements to evidence.
 
-- **Public site:** [aerotest-ops.vercel.app](https://aerotest-ops.vercel.app/)
-- **Backend application:** [aerotest-ops-backend.onrender.com](https://aerotest-ops-backend.onrender.com/)
-- **Synthetic replay:** [Open the replay workspace](https://aerotest-ops-backend.onrender.com/demo)
-- **Owner access:** [Sign in](https://aerotest-ops-backend.onrender.com/owner/login)
-- **Poster:** [Download the original SVG](web/poster.svg)
+**Six agents. Traceable decisions. Human-reviewed automation.**
 
-[![AEROTEST OPS six-agent workflow poster](web/poster.svg)](https://aerotest-ops.vercel.app/)
+[Live website](https://aerotest-ops.vercel.app/) · [Try replay](https://aerotest-ops-backend.onrender.com/demo) · [Backend](https://aerotest-ops-backend.onrender.com/) · [Owner login](https://aerotest-ops-backend.onrender.com/owner/login)
 
-> Free-hosted demonstration, not production certification. Render may sleep and
-> lose runs, reports and database state on restart. Public access is limited to
-> synthetic offline replay; privileged operations require owner login and separate
-> integration configuration. Live Jira/OpenAI/IRCTC operations are disabled by
-> default. KEY-7 fare-selection retention remains unverified.
+[![AEROTEST OPS — six-agent test operations workflow](web/poster.svg)](https://aerotest-ops.vercel.app/)
 
-See [deployment setup and limitations](deployment/README.md). No hosting secrets
-or private run evidence are stored in this repository.
+**Python · Flask · LangGraph · Selenium · pytest · Excel/RTM**
 
-Start with the [project handover](HANDOVER.md) for fresh-checkout setup, verified
-scope, the remaining KEY-7 blocker, and accessibility/deployment-readiness work.
-Credentials and historical run/evidence data are deliberately excluded from the
-public repository; historical local artifact links will not resolve in a clone.
-The configuration example starts offline; live integrations require explicit opt-in.
+[Architecture](#architecture) · [Source code](#frontend--backend-source) · [Quick start](#run-locally) · [Verification](documentation/DEPLOYMENT_VALIDATION.md) · [Handover](HANDOVER.md)
+
+</div>
+
+---
+
+## What it does
+
+AEROTEST OPS turns story inputs into structured requirements, scenarios, test cases,
+automation decisions, execution evidence and traceability reports. The public
+workspace uses a fixed **synthetic offline replay**; owner-only capabilities are
+protected separately.
+
+| Capability | What you can inspect |
+|---|---|
+| **Requirements → cases** | Story-scoped IDs, observable expectations, steps and test-data strategy |
+| **Automation decisions** | Eligibility, exclusions, package manifests and handoff evidence |
+| **Execution evidence** | pytest HTML, JUnit XML, logs and checksummed artifacts |
+| **Reporting** | Six-agent Excel workbook, RTM, executive summary and Report Pack |
+| **Human review** | Controlled defect lifecycle and explicit approval boundaries |
+| **Honest results** | REPLAY, LIVE and DISCOVERY_EVIDENCE remain distinct |
+
+## Live deployment
+
+| Component | URL | Hosting |
+|---|---|---|
+| **Frontend** | [aerotest-ops.vercel.app](https://aerotest-ops.vercel.app/) | Vercel Hobby |
+| **Backend application** | [aerotest-ops-backend.onrender.com](https://aerotest-ops-backend.onrender.com/) | Render Free · Docker · Flask |
+| **Replay workspace** | [Create or open the synthetic run](https://aerotest-ops-backend.onrender.com/demo) | Credential-free, isolated and bounded |
+| **Owner workspace** | [Protected sign-in](https://aerotest-ops-backend.onrender.com/owner/login) | Authentication plus a separate integration gate |
+| **Original poster** | [View SVG](web/poster.svg) · [Hosted download](https://aerotest-ops.vercel.app/poster.svg) | Original 1200 × 630 vector artwork |
+
+> **Free-tier reality:** the backend may take time to wake up. Runs, reports and
+> local database state can disappear after sleep, restart or redeployment.
+> Privileged Jira/OpenAI/IRCTC operations remain disabled until owner configuration
+> and explicit approval. This is not production certification.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Visitor[Visitor] --> Web[Vercel frontend]
+    Web --> App[Render Flask backend]
+    App --> Public[Isolated synthetic replay]
+    App --> Auth[Owner authentication]
+    Auth --> Gate[Explicit integration policy]
+    Public --> Agents[Six-agent workflow]
+    Gate --> Agents
+    Agents --> Evidence[Reports, workbooks and RTM]
+    Evidence --> Store[Ephemeral run storage]
+```
+
+| Agent | Responsibility |
+|---|---|
+| **1 · Requirements** | Extract and structure source-backed requirements |
+| **2 · Scenarios** | Design atomic, traceable scenarios |
+| **3 · Test cases** | Produce executable steps and expected observations |
+| **4 · Automation** | Assess eligibility, generate packages and validate handoff |
+| **5 · Execution** | Execute the permitted mode and capture evidence |
+| **6 · Reporting** | Consolidate results, coverage, workbooks and traceability |
+
+## Frontend & backend source
+
+Both components are included in **this repository**.
+
+```text
+AEROTEST-OPS/
+├── web/                 # Vercel frontend, build checks and original poster
+├── ui/                  # Flask backend, templates and hosted access boundary
+├── agent_platform/      # Six-agent orchestration, services and guardrails
+├── deployment/render/   # Container runtime and ephemeral database bootstrap
+├── java-automation/     # Java/Selenium baseline and configuration example
+├── tests/               # Local regression and hosted-boundary tests
+├── tools/               # Reproducible deployed-profile audit
+├── documentation/       # Architecture, contracts and validation notes
+├── OPERATIONS.md        # Detailed workflow and configuration reference
+└── HANDOVER.md          # Setup, delivery scope and remaining limitations
+```
+
+Browse: [frontend](web/) · [backend](ui/) · [agent services](agent_platform/) · [deployment setup](deployment/README.md).
+
+## Run locally
+
+The validated local interpreter is **Python 3.14.8**. Start in a PowerShell terminal:
+
+```powershell
+git clone https://github.com/lakshaygupta2004/AEROTEST-OPS.git
+Set-Location AEROTEST-OPS
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+.\.venv\Scripts\python.exe run_local_demo.py --replay
+.\.venv\Scripts\python.exe -m ui.app
+```
+
+Open `http://127.0.0.1:5000/`. The example configuration starts offline.
+The private reference workbook is optional: a public checkout generates a clean
+application-owned workbook layout. See [HANDOVER.md](HANDOVER.md) for Java setup
+and configuration details.
+
+## Test and verify
+
+```powershell
+# Local regression; does not grant permission for live operations
+.\.venv\Scripts\python.exe -m pytest tests -q
+
+# Bounded deployed-profile audit; no live integrations
+.\.venv\Scripts\python.exe tools\verify_deployment.py --output handover\deployment-audit.json
+```
+
+Owner checks are optional and read the password from a private local file, never
+from a command-line password argument. The [deployment validation report](documentation/DEPLOYMENT_VALIDATION.md)
+records actual results, transport interruptions and remaining coverage limits.
+A returned HTTP 200 alone is not a passing functional test.
+
+## Access and safety
+
+- **Visitors:** fixed synthetic replay, stage views and downloadable public evidence.
+- **Owners:** authenticated application access; privileged operations have an
+  independent deployment-policy gate and require appropriate configuration.
+- **Never publish:** passwords, tokens, real configuration, private story snapshots,
+  browser profiles or historical run data. Git and Docker exclusions are included.
+- **Not performed:** authentication into IRCTC, passenger personal-data entry,
+  booking, payment, cancellation or refund.
+- **Open acceptance gap:** KEY-7 retained fare selection is not observable in the
+  saved evidence. It is not silently converted to a pass.
+
+## Documentation
+
+[Handover](HANDOVER.md) · [Operations manual](OPERATIONS.md) · [Deployment](deployment/README.md) · [Architecture](documentation/ARCHITECTURE.md) · [Agent contracts](documentation/AGENT_CONTRACTS.md) · [Guardrails](documentation/GUARDRAILS.md) · [Implementation history](IMPLEMENTATION_REPORT.md)
+
+Historical local evidence links may not resolve in a public clone because that
+data is intentionally excluded. Public visibility is not an open-source license;
+no license has been assigned by this handover.
+
+---
+
+<details>
+<summary><strong>Detailed operations reference</strong> — workflows, defaults and historical scope</summary>
 
 This project provides a locally runnable test operations platform for IRCTC Air. It combines a Java Selenium/Cucumber automation baseline, a Python-based agent platform, a LangGraph orchestration layer, FastMCP servers, and a Flask dashboard. The project is designed for offline demonstration and local execution without live booking flows.
 
@@ -426,3 +553,5 @@ python -m pytest -q
 ```
 
 This project incorporates a deterministic local baseline and stubbed service layer for offline validation, with the Java automation baseline copied from the original project and left unchanged in its source location.
+
+</details>
