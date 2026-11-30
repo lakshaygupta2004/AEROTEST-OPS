@@ -1,5 +1,19 @@
 # AEROTEST OPS — project handover
 
+## Hosted demonstration
+
+- [Vercel public site and original poster](https://aerotest-ops.vercel.app/)
+- [Render backend](https://aerotest-ops-backend.onrender.com/)
+- [Public synthetic replay](https://aerotest-ops-backend.onrender.com/demo)
+- [Protected owner login](https://aerotest-ops-backend.onrender.com/owner/login)
+
+The user explicitly accepted free-tier sleeping services and loss of local data.
+Public visitors cannot execute live integrations or view private owner runs.
+Owner login and external-integration enablement are separate gates; credentials
+must be configured privately by the owner. See [deployment instructions](deployment/README.md).
+The hosted release does not resolve the KEY-7 acceptance gap or certify production
+readiness, full accessibility, or cloud browser/database execution.
+
 ## Delivery scope
 
 The public repository contains the application source, offline regression tests,

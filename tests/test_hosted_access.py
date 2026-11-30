@@ -1,5 +1,10 @@
+import hashlib
+import io
 import json
 import shutil
+import xml.etree.ElementTree as ET
+import zipfile
+from html.parser import HTMLParser
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -174,6 +179,26 @@ def test_marker_required_and_artifact_traversal_denied(hosted):
     assert generate(client).status_code == 503
 
 
+def test_public_stage_artifacts_cannot_resolve_private_paths(hosted):
+    app, access, _ = hosted
+    client = app.test_client()
+    generate(client)
+    path = access.public_root / "runs" / PUBLIC_RUN_ID / "run.json"
+    data = json.loads(path.read_text())
+    for key in ("rtm", "executive_summary", "evidence_manifest"):
+        data["artifacts"][key] = str(dashboard.RUNS_ROOT / PRIVATE_ID / "run.json")
+    data["artifacts"]["extent_report"] = f"outputs/{PUBLIC_RUN_ID}/missing.html"
+    path.write_text(json.dumps(data))
+    for section in ("rtm", "reports", "evidence"):
+        response = client.get(f"/run/{PUBLIC_RUN_ID}/{section}")
+        assert response.status_code == 200
+        assert b"PRIVATE_METADATA_SENTINEL" not in response.data
+        assert b"This replay did not produce" in response.data
+        assert b"/artifact/extent_report" not in response.data
+        assert b"/artifact/rtm" not in response.data
+    assert client.get(f"/run/{PUBLIC_RUN_ID}/artifact/extent_report/view").status_code == 404
+
+
 def test_failed_generation_is_not_retried_after_new_controller(hosted, monkeypatch):
     app, access, _ = hosted
     attempts = []
@@ -339,5 +364,68 @@ def test_real_fixed_replay_is_offline_and_uses_isolated_database(hosted, monkeyp
     assert result["execution"]["results"]
     assert (access.public_root / "public-artifacts.sqlite3").is_file()
     assert "test-owner" not in json.dumps(result)
-    for key in ("run", "agent_workbook", "rtm", "extent_report", "report_pack"):
-        assert client.get(f"/run/{PUBLIC_RUN_ID}/artifact/{key}").status_code == 200
+    private_path = dashboard.RUNS_ROOT / PRIVATE_ID / "run.json"
+    private_before = private_path.read_bytes()
+    public_path = access.public_root / "runs" / PUBLIC_RUN_ID / "run.json"
+    public_before = public_path.read_bytes()
+
+    class Links(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.hrefs = set()
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "a":
+                href = dict(attrs).get("href", "")
+                if href.startswith(f"/run/{PUBLIC_RUN_ID}"):
+                    self.hrefs.add(href)
+
+    links = Links()
+    for section in ("", "requirements", "scenarios", "test-cases", "automation", "execution", "reports", "rtm", "evidence"):
+        page = client.get(f"/run/{PUBLIC_RUN_ID}" + (f"/{section}" if section else ""))
+        assert page.status_code == 200, (section, page.status_code)
+        assert b"PRIVATE_METADATA_SENTINEL" not in page.data
+        assert b'aria-label="Public replay stages"' in page.data
+        links.feed(page.data.decode())
+        assert client.get(f"/run/{PRIVATE_ID}/{section}").status_code == 404
+        if section in {"requirements", "scenarios", "test-cases"}:
+            field = "cases" if section == "test-cases" else section
+            for record in result[field]:
+                assert record["id"].encode() in page.data
+        if section == "execution":
+            assert b"REPLAY_BROWSER_MOCK" in page.data and b"PASSED" in page.data
+        if section == "rtm":
+            assert b"mapping_coverage" in page.data
+    assert len(links.hrefs) > 30
+    for href in sorted(links.hrefs):
+        response = client.get(href)
+        assert response.status_code == 200, href
+        assert b"PRIVATE_METADATA_SENTINEL" not in response.data
+        if "/artifact/" in href:
+            key = href.split("/artifact/", 1)[1].split("/", 1)[0]
+            assert response.headers["X-Evidence-Classification"] == "REPLAY"
+            assert response.headers["X-Evidence-SHA256"] == hashlib.sha256(response.data).hexdigest()
+            suffix = Path(result["artifacts"][key]).suffix.lower()
+            if suffix in {".zip", ".xlsx"}:
+                with zipfile.ZipFile(io.BytesIO(response.data)) as archive:
+                    assert archive.testzip() is None and archive.namelist()
+                    if suffix == ".xlsx":
+                        assert "xl/workbook.xml" in archive.namelist()
+            elif suffix == ".json":
+                assert json.loads(response.data) is not None
+            elif suffix == ".xml":
+                ET.fromstring(response.data)
+            elif suffix == ".html":
+                assert b"<html" in response.data.lower()
+            if href.endswith("/view"):
+                assert "form-action 'none'" in response.headers["Content-Security-Policy"]
+            else:
+                assert response.headers["Content-Disposition"].startswith("attachment;")
+    assert client.get(f"/run/{PUBLIC_RUN_ID}/automation/script").status_code == 200
+    assert client.get(f"/run/{PUBLIC_RUN_ID}/artifact/agent4_project").status_code == 404
+    assert client.get(f"/api/run/{PRIVATE_ID}").status_code == 404
+    assert private_path.read_bytes() == private_before
+    assert public_path.read_bytes() == public_before
+    login(client)
+    for section in ("requirements", "scenarios", "test-cases", "automation", "execution", "reports", "rtm", "evidence"):
+        assert client.get(f"/run/{PUBLIC_RUN_ID}/{section}").status_code == 200

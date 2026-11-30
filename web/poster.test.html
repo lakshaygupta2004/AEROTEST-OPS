@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AEROTEST OPS — offline poster decode regression</title>
+</head>
+<body>
+  <h1>Offline poster decode regression</h1>
+  <p>Open this file in a browser. No network or dependencies required. This test harness is not copied into the deployed site.</p>
+  <p>Success requires decoding the real poster, not merely an HTTP 200 or image.complete. A deliberately malformed SVG checks that the failure is detected.</p>
+  <output id="result" aria-live="polite">Running…</output>
+  <img id="poster" src="./poster.svg" width="1200" height="630" alt="AEROTEST OPS original project poster">
+  <script type="module">
+    const result = document.querySelector('#result');
+    const poster = document.querySelector('#poster');
+    const assert = (condition, message) => { if (!condition) throw new Error(message); };
+    async function decodePoster(image) {
+      await image.decode();
+      assert(image.naturalWidth === 1200 && image.naturalHeight === 630, 'Unexpected or missing intrinsic poster dimensions');
+    }
+    try {
+      await decodePoster(poster);
+      const broken = new Image();
+      broken.src = 'data:image/svg+xml,%3Csvg%3Emalformed';
+      let rejected = false;
+      try { await decodePoster(broken); } catch (error) { rejected = error.name === 'EncodingError'; }
+      assert(rejected, 'Malformed SVG must be rejected with EncodingError');
+      assert(broken.complete && broken.naturalWidth === 0, 'Malformed fixture must reproduce complete=true with naturalWidth=0');
+      result.textContent = 'PASS: poster decoded at 1200×630; malformed SVG correctly rejected despite complete=true.';
+      result.dataset.status = 'passed';
+    } catch (error) {
+      result.textContent = `FAIL: ${error.name}: ${error.message}`;
+      result.dataset.status = 'failed';
+    }
+  </script>
+</body>
+</html>

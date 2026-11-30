@@ -1,0 +1,6 @@
+<nav aria-label="Public replay stages">
+  <a href="{{ url_for('run_detail', run_id=public_run.run_id) }}" {% if request.endpoint == 'run_detail' %}aria-current="page"{% endif %}>Run overview</a>
+  {% for endpoint, section in public_sections.items() %}
+  · <a href="{{ url_for(endpoint, run_id=public_run.run_id) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ section[0] }}</a>
+  {% endfor %}
+</nav>

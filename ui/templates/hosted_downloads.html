@@ -1,0 +1,16 @@
+<h2>Available replay files</h2>
+{% if public_artifacts %}
+<table>
+  <thead><tr><th scope="col">Artifact</th><th scope="col">Bytes</th><th scope="col">Classification</th></tr></thead>
+  <tbody>
+  {% for artifact in public_artifacts %}
+    <tr>
+      <td><a href="{{ url_for('download_artifact', run_id=public_run.run_id, artifact_key=artifact.key) }}">{{ artifact.label }}</a>
+        {% if artifact.key in ['extent_report', 'pytest_html'] %} · <a href="{{ url_for('view_artifact', run_id=public_run.run_id, artifact_key=artifact.key) }}">View {{ artifact.label }}</a>{% endif %}
+      </td>
+      <td>{{ artifact.size }}</td><td>REPLAY · synthetic</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}<p>No downloadable replay files are available.</p>{% endif %}

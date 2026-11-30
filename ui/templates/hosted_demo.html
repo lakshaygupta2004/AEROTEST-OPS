@@ -10,14 +10,11 @@
 {% endif %}
 {% if public_run %}
 <h2>Public synthetic run</h2>
+{% include 'hosted_run_nav.html' %}
 <p><a href="{{ url_for('run_detail', run_id=public_run.run_id) }}">{{ public_run.run_id }}</a> · {{ public_run.story_id }} · {{ public_run.status }}</p>
 <p>Requirements: {{ public_run.requirements|default([])|length }} · Scenarios: {{ public_run.scenarios|default([])|length }} · Test cases: {{ public_run.cases|default([])|length }}</p>
 <p>Execution: {{ public_run.execution.execution_mode|default('Not executed') }} · {{ public_run.execution.status|default('Not executed') }}. Synthetic evidence only.</p>
-<ul>
-{% for key in ['run', 'requirements', 'scenarios', 'test_cases', 'executive_summary', 'rtm', 'agent_workbook', 'rtm_excel', 'extent_report', 'report_pack', 'pytest_html', 'junit_xml', 'execution_log'] %}
-  {% if key in public_run.artifacts %}<li><a href="{{ url_for('download_artifact', run_id=public_run.run_id, artifact_key=key) }}">{{ key|replace('_', ' ') }}</a></li>{% endif %}
-{% endfor %}
-</ul>
+{% include 'hosted_downloads.html' %}
 {% else %}
 <p>No completed public synthetic replay is available. Private and historical runs are never listed here.</p>
 {% endif %}

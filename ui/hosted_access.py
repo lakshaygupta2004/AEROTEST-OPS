@@ -25,7 +25,28 @@ READ_ONLY = frozenset({
     "browser_status", "browser_screenshot", "download_artifact", "view_artifact",
     "run_status", "health", "new_run", "agent3_sources",
 })
-PUBLIC_READ = frozenset({"run_detail", "run_status", "download_artifact", "view_artifact"})
+PUBLIC_SECTIONS = {
+    "requirements_view": ("Requirements", "requirements"),
+    "scenarios_view": ("Scenarios", "scenarios"),
+    "test_cases_view": ("Test cases", "cases"),
+    "automation_view": ("Automation", "automation"),
+    "execution_view": ("Execution", "execution"),
+    "run_reports_view": ("Reports", "executive_summary"),
+    "rtm_view": ("RTM", "rtm"),
+    "evidence_view": ("Evidence", "evidence_manifest"),
+}
+PUBLIC_ARTIFACTS = frozenset({
+    "run", "requirements", "scenarios", "test_cases", "executive_summary", "rtm",
+    "agent_workbook", "rtm_excel", "extent_report", "report_pack", "pytest_html",
+    "junit_xml", "execution_log", "requirements_markdown", "scenarios_markdown",
+    "test_cases_markdown", "source_snapshot", "automation_script", "automation_intake",
+    "agent4_decision", "agent4_exclusions", "agent4_executable_zip", "agent4_handoff",
+    "agent4_plan", "agent4_plan_zip", "agent5_artifact_mcp_reference",
+    "agent5_execution_report", "agent6_execution_report", "agent6_rtm", "automation_log",
+    "change_impact", "console_output", "evidence_manifest", "execution_summary",
+})
+PUBLIC_READ = frozenset({"run_detail", "run_status", "download_artifact", "view_artifact",
+                         "automation_script_view", *PUBLIC_SECTIONS})
 STATIC_FILES = frozenset({"style.css", "navigation.js", "form_progress.js"})
 
 
@@ -217,8 +238,46 @@ class HostedAccess:
         return redirect(url_for("public_demo"))
 
     def public_listing(self):
-        run = self.public_run()
-        return render_template("hosted_demo.html", title="Public synthetic replay", public_run=run)
+        return self.render_public(self.public_run())
+
+    def public_artifact_path(self, run, key):
+        if key not in PUBLIC_ARTIFACTS:
+            return None
+        relative = (run.get("artifacts") or {}).get(key)
+        if not isinstance(relative, str) or not relative:
+            return None
+        root = self.public_root.resolve()
+        path = (root / relative).resolve()
+        if (not any(path.is_relative_to(root / kind / PUBLIC_RUN_ID) for kind in ("runs", "outputs"))
+                or not path.is_file()):
+            return None
+        return path
+
+    def render_public(self, run, endpoint=None):
+        artifacts = []
+        if run:
+            for key in sorted(PUBLIC_ARTIFACTS):
+                path = self.public_artifact_path(run, key)
+                if path is not None:
+                    artifacts.append({"key": key, "label": key.replace("_", " "), "size": path.stat().st_size})
+        context = {"public_run": run, "public_sections": PUBLIC_SECTIONS,
+                   "public_artifacts": artifacts}
+        if endpoint not in PUBLIC_SECTIONS:
+            return render_template("hosted_demo.html", title="Public synthetic replay", **context)
+        title, field = PUBLIC_SECTIONS[endpoint]
+        if endpoint in {"run_reports_view", "rtm_view", "evidence_view"}:
+            path = self.public_artifact_path(run, field)
+            try:
+                data = json.loads(path.read_text(encoding="utf-8")) if path else None
+            except (OSError, ValueError):
+                data = None
+        else:
+            data = run.get(field)
+        records = data if isinstance(data, list) else []
+        if isinstance(data, dict):
+            records = data.get("rows", []) if endpoint == "rtm_view" else data.get("results", [])
+        return render_template("hosted_run.html", title=title, section_data=data,
+                               records=records, **context)
 
     def demo(self):
         if not self.hosted:
@@ -261,17 +320,15 @@ class HostedAccess:
             abort(404)
         if endpoint == "run_status":
             return jsonify({key: run.get(key) for key in ("run_id", "story_id", "status", "mode", "public_demo")})
-        if endpoint == "run_detail":
-            return render_template("hosted_demo.html", title="Synthetic replay results", public_run=run)
-        key = (request.view_args or {}).get("artifact_key")
-        allowed = {"run", "requirements", "scenarios", "test_cases", "executive_summary", "rtm", "agent_workbook", "rtm_excel", "extent_report", "report_pack", "pytest_html", "junit_xml", "execution_log"}
-        if key not in allowed or (endpoint == "view_artifact" and key not in {"extent_report", "pytest_html"}):
+        if endpoint == "run_detail" or endpoint in PUBLIC_SECTIONS:
+            return self.render_public(run, endpoint)
+        key = "automation_script" if endpoint == "automation_script_view" else (request.view_args or {}).get("artifact_key")
+        if endpoint == "view_artifact" and key not in {"extent_report", "pytest_html"}:
             abort(404)
-        relative = (run.get("artifacts") or {}).get(key)
-        if not isinstance(relative, str):
+        path = self.public_artifact_path(run, key)
+        if path is None:
             abort(404)
-        root = self.public_root.resolve()
-        path = (root / relative).resolve()
-        if (not any(path.is_relative_to(root / kind / PUBLIC_RUN_ID) for kind in ("runs", "outputs")) or not path.is_file()):
-            abort(404)
-        return send_file(path, as_attachment=endpoint != "view_artifact", max_age=0)
+        response = send_file(path, as_attachment=endpoint != "view_artifact", max_age=0)
+        response.headers["X-Evidence-Classification"] = "REPLAY"
+        response.headers["X-Evidence-SHA256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+        return response

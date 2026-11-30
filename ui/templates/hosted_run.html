@@ -1,0 +1,26 @@
+{% extends 'hosted_base.html' %}
+{% block content %}
+<p>{{ public_run.run_id }} · {{ public_run.story_id }} · {{ public_run.status }}</p>
+{% include 'hosted_run_nav.html' %}
+<h2>{{ title }} · synthetic offline replay</h2>
+{% if section_data is none %}
+<p>This replay did not produce {{ title|lower }} data. No live execution is implied.</p>
+{% else %}
+{% if section_data is mapping %}
+<p>Status: {{ section_data.status|default(public_run.status) }}{% if section_data.execution_mode is defined %} · Mode: {{ section_data.execution_mode }}{% endif %}</p>
+{% endif %}
+{% for record in records %}
+<article>
+  <h3>{{ record.id|default(record.test_case_id|default(record.requirement_id|default('Record ' ~ loop.index))) }}{% if record.title or record.name %} · {{ record.title|default(record.name) }}{% endif %}</h3>
+  <p>{{ record.description|default(record.objective|default(record.expected_result|default(''))) }}</p>
+  {% if record.status is defined %}<p>Status: {{ record.status }}</p>{% endif %}
+  <details><summary>Complete record and traceability</summary><pre>{{ record|tojson(indent=2) }}</pre></details>
+</article>
+{% endfor %}
+<details {% if not records %}open{% endif %}>
+  <summary>Complete {{ title|lower }} data</summary>
+  <pre>{{ section_data|tojson(indent=2) }}</pre>
+</details>
+{% endif %}
+{% include 'hosted_downloads.html' %}
+{% endblock %}

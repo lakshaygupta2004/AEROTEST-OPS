@@ -54,7 +54,12 @@ test('build injects direct backend links and emits only relative, existing local
     assert.match(html, /<img[^>]+alt="[^"]+"/u);
     assert.equal((html.match(/<h1\b/gu) || []).length, 1);
     assert.match(html, /KEY7 fare-selection retention remains unverified/u);
-    const svg = await readFile(join(outDir, 'poster.svg'), 'utf8');
+    const svgBytes = await readFile(join(outDir, 'poster.svg'));
+    assert.deepEqual(svgBytes, await readFile(join(root, 'poster.svg')), 'Build must preserve the SVG bytes exactly');
+    const svg = new TextDecoder('utf-8', { fatal: true }).decode(svgBytes);
+    assert.ok(!svg.includes('\u0000'), 'SVG must not contain NUL bytes');
+    assert.match(svg, /^<svg\s+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/u);
+    assert.match(svg, /<\/svg>\s*$/u);
     assert.match(svg, /width="1200" height="630" viewBox="0 0 1200 630"/u);
     assert.ok(!/<script\b|<image\b|<foreignObject\b|(?:xlink:)?href=/iu.test(svg));
     await build({ backendUrl: 'https://example.com/a"b&c', outDir });

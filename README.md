@@ -1,5 +1,24 @@
 # AEROTEST OPS
 
+## Live demo
+
+- **Public site:** [aerotest-ops.vercel.app](https://aerotest-ops.vercel.app/)
+- **Backend application:** [aerotest-ops-backend.onrender.com](https://aerotest-ops-backend.onrender.com/)
+- **Synthetic replay:** [Open the replay workspace](https://aerotest-ops-backend.onrender.com/demo)
+- **Owner access:** [Sign in](https://aerotest-ops-backend.onrender.com/owner/login)
+- **Poster:** [Download the original SVG](web/poster.svg)
+
+[![AEROTEST OPS six-agent workflow poster](web/poster.svg)](https://aerotest-ops.vercel.app/)
+
+> Free-hosted demonstration, not production certification. Render may sleep and
+> lose runs, reports and database state on restart. Public access is limited to
+> synthetic offline replay; privileged operations require owner login and separate
+> integration configuration. Live Jira/OpenAI/IRCTC operations are disabled by
+> default. KEY-7 fare-selection retention remains unverified.
+
+See [deployment setup and limitations](deployment/README.md). No hosting secrets
+or private run evidence are stored in this repository.
+
 Start with the [project handover](HANDOVER.md) for fresh-checkout setup, verified
 scope, the remaining KEY-7 blocker, and accessibility/deployment-readiness work.
 Credentials and historical run/evidence data are deliberately excluded from the
