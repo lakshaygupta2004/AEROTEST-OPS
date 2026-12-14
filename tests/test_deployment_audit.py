@@ -45,3 +45,16 @@ def test_missing_csrf_stops_audit():
     with pytest.raises(ValueError, match='CSRF'):
         token('<html>No form</html>')
     assert token('<input name="csrf_token" value="fixture">') == 'fixture'
+
+
+@pytest.mark.parametrize('child, expected', [('', True), ('<system-out>log</system-out>', True), ('<failure/>', False), ('<error/>', False), ('<skipped/>', False)])
+def test_junit_case_outcomes(child, expected):
+    from xml.etree import ElementTree as ET
+    from tools.verify_deployment import junit_cases_pass
+    nodes = ET.fromstring(f'<testsuite><testcase>{child}</testcase></testsuite>').findall('testcase')
+    assert junit_cases_pass(nodes) is expected
+
+
+def test_empty_junit_is_not_passing():
+    from tools.verify_deployment import junit_cases_pass
+    assert not junit_cases_pass([])
