@@ -29,6 +29,13 @@ def token(page: str) -> str:
     return match.group(1)
 
 
+def junit_cases_pass(nodes) -> bool:
+    return bool(nodes) and not any(
+        child.tag in ('failure', 'error', 'skipped')
+        for node in nodes for child in node
+    )
+
+
 def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
@@ -167,7 +174,7 @@ class Audit:
             self.check('rtm_references_existing_ids', all(row.get('requirement_id') in requirements and set(row.get('test_case_ids', [])) <= cases for row in rtm.get('rows', [])))
             junit = ET.fromstring(downloads['junit_xml'])
             nodes = junit.findall('.//testcase')
-            self.check('junit_real_passing_cases', bool(nodes) and not any(list(node) for node in nodes))
+            self.check('junit_real_passing_cases', junit_cases_pass(nodes))
             self.report['replay_pytest_cases'] = len(nodes)
             self.check('junit_node_mapping', all(any(node_id.endswith('::' + node.get('name', '')) for node_id in execution.get('pytest_node_ids', [])) for node in nodes))
             manifest = json.loads(downloads['evidence_manifest'])
